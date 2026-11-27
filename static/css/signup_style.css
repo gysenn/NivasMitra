@@ -1,130 +1,556 @@
+/* RESET */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+
+/* BODY */
+
 body {
     font-family: "Inter", sans-serif;
-    background: var(--background-color);
+    background-color: var(--background-color);
 }
 
-h1, h2, h3 {
+
+/* HEADINGS */
+
+h1,
+h2,
+h3 {
     font-family: "Poppins", sans-serif;
 }
+
+
+/* LINKS */
 
 a {
     text-decoration: none;
 }
+
+
+/* MAIN */
 
 main {
     height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
+
     background-color: var(--background-color);
+
+    padding: 30px;
 }
 
+
+/* SIGNUP CONTAINER */
+
 .signup_form_container {
-    width: 1000px;
-    height: 600px;
-    background: url("../image/pic/login_back_ground.png");
+    width: 1100px;
+    height: 700px;
+
+    background-image: url("../image/pic/login_back_ground.png");
     background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
+
     border-radius: 50px;
-    box-shadow: 0px 0px 4px var(--primary-color);
+
+    box-shadow: 0 0 4px var(--primary-color);
+
     display: flex;
-    justify-content: end;
+    justify-content: flex-end;
+    align-items: center;
+
     position: relative;
+
+    overflow: hidden;
 }
+
+
+/* FORM CONTAINER */
 
 .form_container {
     width: 65%;
     height: 100%;
+
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
+
+/* FORM WRAPPER */
+
 .form_wrapper {
     width: 450px;
-    height: 525px;
-    background-color: rgba(252, 250, 250, 0.8);
+
+    min-height: 525px;
+
+    background-color: rgba(252, 250, 250, 0.88);
+
     border-radius: 20px;
-    box-shadow: 1px 1xp 4px var(--primary-color);
-    padding: 0px 30px;
+
+    box-shadow: 0 1px 4px var(--primary-color);
+
+    padding: 25px 30px;
 }
+
+
+/* FORM TITLE */
 
 .form_title {
     color: var(--primary-color);
+
     text-align: center;
-    font-size: 25px;
+
+    margin-bottom: 25px;
 }
+
+.form_title h1 {
+    font-size: 32px;
+
+    font-weight: 700;
+
+    text-transform: capitalize;
+}
+
+
+/* INPUT BOX */
 
 .input_box {
     width: 100%;
+
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    margin-bottom: 20px;
+
+    gap: 6px;
+
+    margin-bottom: 17px;
 }
+
+
+/* LABEL */
+
+.input_box label {
+    color: var(--primary-color);
+
+    font-size: 16px;
+
+    font-weight: 600;
+}
+
+
+/* INPUT */
 
 .input_box input {
-    border: 2px solid var(--primary-color);
+    width: 100%;
     height: 40px;
+
+    border: 2px solid var(--primary-color);
+
+    border-radius: 5px;
+
     outline: none;
-    padding-left: 10px;
+
+    padding: 0 12px;
+
+    font-family: "Inter", sans-serif;
+
     font-size: 15px;
+
     color: var(--primary-color);
+
+    background-color: #fff;
+
+    transition: 0.2s ease;
 }
 
 
+/* INPUT PLACEHOLDER */
 
-.input_box label, .forgot_password_link, .login_link {
+.input_box input::placeholder {
+    color: var(--secondary-backgound-color);
+}
+
+
+/* INPUT FOCUS */
+
+.input_box input:focus {
+    border-color: var(--secondary-color);
+
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
+}
+
+
+/* ACCOUNT TYPE SELECT */
+
+.input_box select {
+    width: 100%;
+    height: 40px;
+
+    border: 2px solid var(--primary-color);
+
+    border-radius: 5px;
+
+    outline: none;
+
+    padding: 0 12px;
+
+    font-family: "Inter", sans-serif;
+
+    font-size: 15px;
+
     color: var(--primary-color);
-    font-size: 20px;
-    font-weight: 600;
+
+    background-color: #fff;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
 }
 
-.forget_password {
-    text-align: end;
-    margin-bottom: 20px;
+
+/* SELECT FOCUS */
+
+.input_box select:focus {
+    border-color: var(--secondary-color);
+
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
 }
 
-.forget_password .forgot_password_link {
-    text-decoration: underline;
-    font-size: 17px;
-}
+
+/* SIGNUP BUTTON */
 
 .form_btn {
+    width: 100%;
+
     display: flex;
     justify-content: center;
-    margin-bottom: 20px;
+
+    margin-top: 5px;
+    margin-bottom: 18px;
 }
 
-.form_btn input {
-    background-color: var(--secondary-color);
-    color: #ffff;
-    border-radius: 5px;
-    height: 40px;
+
+.form_btn button {
     width: 200px;
-    font-size: 18px;
+    height: 42px;
+
+    border: none;
+
+    border-radius: 5px;
+
+    background-color: var(--secondary-color);
+
+    color: #fff;
+
+    font-family: "Inter", sans-serif;
+
+    font-size: 17px;
+
     font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
 }
+
+/* PASSWORD BOX */
+
+.password_box {
+    width: 100%;
+    height: 40px;
+    position: relative;
+}
+
+
+/* PASSWORD INPUT */
+
+.password_box input {
+    width: 100%;
+    height: 40px;
+
+    border: 2px solid var(--primary-color);
+    border-radius: 5px;
+
+    outline: none;
+
+    padding: 0 42px 0 12px;
+
+    font-family: "Inter", sans-serif;
+    font-size: 15px;
+
+    color: var(--primary-color);
+    background-color: #fff;
+}
+
+
+/* PASSWORD INPUT FOCUS */
+
+.password_box input:focus {
+    border-color: var(--secondary-color);
+}
+
+
+/* PASSWORD TOGGLE */
+
+.password_toggle {
+    position: absolute;
+
+    right: 12px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: var(--primary-color);
+
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+
+/* PASSWORD ERROR */
+
+#password_error,
+#confirm_password_error {
+    color: var(--danger-color);
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+/* BUTTON HOVER */
+
+.form_btn button:hover {
+    opacity: 0.9;
+
+    transform: translateY(-1px);
+}
+
+
+/* BUTTON ACTIVE */
+
+.form_btn button:active {
+    transform: translateY(0);
+}
+
+
+/* LOGIN LINK */
 
 .login_link {
-    font-size: 17px;
+    color: var(--primary-color);
+
+    font-size: 15px;
+
+    font-weight: 500;
+
     text-align: center;
 }
 
+
 .login_link a {
     color: var(--primary-color);
+
+    font-weight: 700;
+
     text-decoration: underline;
+
+    margin-left: 3px;
 }
+
+
+.login_link a:hover {
+    opacity: 0.75;
+}
+
+
+/* BACK TO WEBSITE */
 
 .back_to_website_link {
     position: absolute;
-    color: var(--primary-color);
-    bottom: 30px;
+
     left: 50px;
+    bottom: 30px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    color: var(--primary-color);
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    transition: 0.2s ease;
+}
+
+
+.back_to_website_link:hover {
+    opacity: 0.75;
+
+    transform: translateX(-3px);
+}
+
+
+/* ERROR MESSAGE */
+
+.error_message {
+    width: 100%;
+
+    padding: 10px 12px;
+
+    margin-bottom: 15px;
+
+    border-radius: 5px;
+
+    background-color: #ffe5e5;
+
+    color: var(--danger-color);
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    text-align: center;
+}
+
+#username_error,
+#email_error,
+#account_type_error,
+#password_error,
+#confirm_password_error {
+    color: var(--danger-color);
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+
+/* VALIDATION */
+
+.input_box input:invalid:not(:placeholder-shown) {
+    border-color: #d9534f;
+}
+
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+    .signup_form_container {
+        width: 90%;
+        height: 600px;
+
+        border-radius: 35px;
+    }
+
+    .form_container {
+        width: 70%;
+    }
+
+    .form_wrapper {
+        width: 400px;
+
+        padding: 25px;
+    }
+
+    .back_to_website_link {
+        left: 30px;
+        bottom: 25px;
+    }
+}
+
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+
+    main {
+        padding: 20px;
+    }
+
+    .signup_form_container {
+        width: 100%;
+        height: auto;
+
+        min-height: 650px;
+
+        border-radius: 25px;
+
+        justify-content: center;
+
+        background-position: left center;
+    }
+
+    .form_container {
+        width: 100%;
+
+        padding: 30px 20px;
+    }
+
+    .form_wrapper {
+        width: 100%;
+
+        min-height: auto;
+
+        padding: 25px 20px;
+
+        border-radius: 15px;
+    }
+
+    .form_title h1 {
+        font-size: 28px;
+    }
+
+    .back_to_website_link {
+        left: 20px;
+        bottom: 15px;
+
+        font-size: 13px;
+    }
+
+    .form_btn button {
+        width: 100%;
+    }
+}
+
+
+/* SMALL MOBILE */
+
+@media (max-width: 400px) {
+
+    .form_container {
+        padding: 20px 15px;
+    }
+
+    .form_wrapper {
+        padding: 20px 15px;
+    }
+
+    .form_title h1 {
+        font-size: 25px;
+    }
+
+    .input_box {
+        margin-bottom: 14px;
+    }
+
+    .input_box label {
+        font-size: 14px;
+    }
+
+    .input_box input,
+    .input_box select {
+        height: 38px;
+
+        font-size: 14px;
+    }
+
+    .login_link {
+        font-size: 13px;
+    }
 }

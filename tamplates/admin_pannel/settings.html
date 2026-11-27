@@ -1,0 +1,347 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Settings | NivasMitra{%endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/settings.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+{% endblock %}
+{% block content %}
+<div class="setting-container">
+
+    {% include 'admin_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'admin_pannel/header.html' %}
+        <section class="settings-page">
+
+            <!-- Page Header -->
+            <div class="page-title">
+                <h1>Settings</h1>
+                <p>Manage your account settings and security.</p>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div
+                style="background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 12px 16px; border-radius: 7px; margin-bottom: 20px; font-size: 13px;">
+                <i class="fa-solid fa-circle-check"></i> {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if error %}
+            <div
+                style="background: #fef2f2; border: 1px solid #f87171; color: #991b1b; padding: 12px 16px; border-radius: 7px; margin-bottom: 20px; font-size: 13px;">
+                <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+            </div>
+            {% endif %}
+
+
+            <!-- Account Information -->
+            <div class="settings-card">
+
+                <div class="settings-card-header">
+
+                    <div class="settings-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div>
+                        <h2>Account Information</h2>
+                        <p>Update your username and email address.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="settings-card-body">
+
+                    <div class="settings-info-grid">
+
+                        <!-- Username -->
+                        <div class="settings-field">
+
+                            <label>Username</label>
+
+                            <div class="settings-value">
+                                <i class="fa-solid fa-user"></i>
+                                <span id="usernameValue">{{ request.user.username }}</span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- Email -->
+                        <div class="settings-field">
+
+                            <label>Email Address</label>
+
+                            <div class="settings-value">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span id="emailValue">
+                                    {{ request.user.email|default:"Not provided" }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <button class="settings-edit-btn" id="editAccountBtn">
+                        <i class="fa-solid fa-pen"></i>
+                        Edit Account
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Change Password -->
+            <div class="settings-card">
+
+                <div class="settings-card-header">
+
+                    <div class="settings-icon">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <div>
+                        <h2>Change Password</h2>
+                        <p>Change your password to keep your account secure.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="settings-card-body">
+
+                    <form id="passwordForm" method="POST" action="{% url 'admin_settings' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="change_password">
+
+                        <!-- Current Password -->
+                        <div class="settings-form-group">
+
+                            <label for="currentPassword">
+                                Current Password
+                            </label>
+
+                            <div class="settings-input">
+
+                                <i class="fa-solid fa-lock"></i>
+
+                                <input type="password" id="currentPassword" name="current_password"
+                                    placeholder="Enter current password" required>
+
+                                <button type="button" class="password-toggle" data-target="currentPassword">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <span class="settings-error" id="currentPasswordError"></span>
+
+                        </div>
+
+
+                        <!-- New Password -->
+                        <div class="settings-form-group">
+
+                            <label for="newPassword">
+                                New Password
+                            </label>
+
+                            <div class="settings-input">
+
+                                <i class="fa-solid fa-key"></i>
+
+                                <input type="password" id="newPassword" name="new_password"
+                                    placeholder="Enter new password" required>
+
+                                <button type="button" class="password-toggle" data-target="newPassword">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <span class="settings-error" id="newPasswordError"></span>
+
+                        </div>
+
+
+                        <!-- Confirm Password -->
+                        <div class="settings-form-group">
+
+                            <label for="confirmPassword">
+                                Confirm New Password
+                            </label>
+
+                            <div class="settings-input">
+
+                                <i class="fa-solid fa-key"></i>
+
+                                <input type="password" id="confirmPassword" name="confirm_password"
+                                    placeholder="Confirm new password" required>
+
+                                <button type="button" class="password-toggle" data-target="confirmPassword">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <span class="settings-error" id="confirmPasswordError"></span>
+
+                        </div>
+
+
+                        <button type="submit" class="change-password-btn">
+                            <i class="fa-solid fa-key"></i>
+                            Change Password
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Account Status -->
+            <div class="settings-card">
+
+                <div class="settings-card-header">
+
+                    <div class="settings-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    <div>
+                        <h2>Account Status</h2>
+                        <p>Current status of your administrator account.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="account-status">
+
+                    <div class="status-details">
+
+                        <div class="status-check">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+
+                        <div>
+                            <h3>Account Active</h3>
+                            <p>Your administrator account is currently active.</p>
+                        </div>
+
+                    </div>
+
+
+                    <span class="active-badge">
+                        Active
+                    </span>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Edit Account Modal -->
+            <div class="settings-modal" id="accountModal">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <div>
+                            <h2>Edit Account</h2>
+                            <p>Update your account information.</p>
+                        </div>
+
+                        <button type="button" class="modal-close" id="closeAccountModal">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+
+                    </div>
+
+
+                    <form id="accountForm" method="POST" action="{% url 'admin_settings' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_account">
+
+                        <div class="settings-form-group">
+
+                            <label for="editUsername">
+                                Username
+                            </label>
+
+                            <div class="settings-input">
+
+                                <i class="fa-solid fa-user"></i>
+
+                                <input type="text" id="editUsername" name="username" value="{{ request.user.username }}"
+                                    required>
+
+                            </div>
+
+                            <span class="settings-error" id="editUsernameError"></span>
+
+                        </div>
+
+
+                        <div class="settings-form-group">
+
+                            <label for="editEmail">
+                                Email Address
+                            </label>
+
+                            <div class="settings-input">
+
+                                <i class="fa-solid fa-envelope"></i>
+
+                                <input type="email" id="editEmail" name="email" value="{{ request.user.email }}"
+                                    required>
+
+                            </div>
+
+                            <span class="settings-error" id="editEmailError"></span>
+
+                        </div>
+
+
+                        <div class="modal-actions">
+
+                            <button type="button" class="cancel-btn" id="cancelAccountEdit">
+                                Cancel
+                            </button>
+
+                            <button type="submit" class="save-account-btn">
+                                Save Changes
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </section>
+        {% include 'admin_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/validation.js' %}"></script>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+<script src="{% static 'js/admin_pannel/settings.js' %}"></script>
+{% endblock %}

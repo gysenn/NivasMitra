@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About Us | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}">
+<link rel="stylesheet" href="{% static 'css/index_style.css' %}">
+<style>
+    .about-page {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 64px 24px 90px;
+    }
+
+    .about-hero {
+        display: grid;
+        grid-template-columns: .95fr 1.05fr;
+        gap: 48px;
+        align-items: center;
+        margin-bottom: 64px;
+    }
+
+    .about-hero img {
+        width: 100%;
+        height: 390px;
+        object-fit: cover;
+        border-radius: 14px;
+    }
+
+    .about-hero h1 {
+        margin-top: 12px;
+    }
+
+    .about-hero p {
+        margin-bottom: 22px;
+    }
+
+    .about-cta {
+        display: inline-flex;
+        padding: 11px 16px;
+        border-radius: 6px;
+        background: var(--secondary-color);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .about-cta:hover {
+        background: var(--primary-color);
+    }
+
+    .about-values {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 58px;
+    }
+
+    .about-value {
+        padding: 24px;
+        background: #fff;
+        border-top: 4px solid var(--primary-color);
+        border-radius: 10px;
+        box-shadow: 0 7px 20px rgba(4, 28, 67, .07);
+    }
+
+    .about-value h2 {
+        color: var(--secondary-color);
+        font-size: 20px;
+        margin-bottom: 9px;
+    }
+
+    .about-value p {
+        color: var(--text-color);
+        line-height: 1.6;
+    }
+
+    .about-story {
+        max-width: 820px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .about-story h2 {
+        color: var(--secondary-color);
+        font-size: 30px;
+        margin-bottom: 14px;
+    }
+
+    .about-story p {
+        color: var(--secondary-text-color);
+        line-height: 1.8;
+    }
+
+    @media (max-width: 720px) {
+
+        .about-hero,
+        .about-values {
+            grid-template-columns: 1fr;
+        }
+
+        .about-page {
+            padding-top: 40px;
+        }
+
+        .about-hero img {
+            height: 270px;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<header>
+    <div class="logo_img">
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'customer_home' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+        {% else %}
+        <a href="{% url 'index' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+        {% endif %}
+    </div>
+    <nav>
+        <ul>
+            {% if request.user.is_authenticated %}
+            <li><a href="{% url 'customer_home' %}">Home</a></li>
+            <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+            <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+            <li><a href="{% url 'services' %}">Services</a></li>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            <li><a href="{% url 'customer_properties' %}">Explore Properties</a></li>
+            <li><a href="{% url 'customer_dashboard' %}">Dashboard</a></li>
+            <li><a href="#contact-section">Contact</a></li>
+            {% else %}
+            <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+            <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+            <li><a href="{% url 'services' %}">Services</a></li>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="login_Signup_link">
+        {% if request.user.is_authenticated %}
+        {% if request.user.is_staff or request.user.is_superuser or request.user.profile.account_type == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}" class="login_link">Dashboard</a>
+        {% elif request.user.profile.account_type == 'agent' %}
+        <a href="{% url 'agent_dashboard' %}" class="login_link">Dashboard</a>
+        {% else %}
+        <a href="{% url 'customer_dashboard' %}" class="login_link">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="signup_link" style="background-color: var(--danger-color);">Logout</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="login_link">Login</a>
+        <a href="{% url 'signup' %}" class="signup_link">Sign up</a>
+        {% endif %}
+    </div>
+</header>
+<main class="about-page">
+    <section class="about-hero">
+        <img src="{% static 'image/pic/aboutsectionpic.avif' %}" alt="A NivasMitra property">
+        <div><span class="about-kicker">About NivasMitra</span>
+            <h1>Property decisions should feel clear.</h1>
+            <p>NivasMitra is a real estate platform for people looking to buy, rent, or present a property in Nepal. We
+                bring practical listing information and direct contact into one calmer search experience.</p><a
+                href="{% url 'public_properties' 'buy' %}" class="about-cta">Explore properties</a>
+        </div>
+    </section>
+    <section class="about-values" aria-label="Our principles">
+        <article class="about-value">
+            <h2>Verified choices</h2>
+            <p>Listings are reviewed through the platform workflow so customers can start with more reliable
+                information.</p>
+        </article>
+        <article class="about-value">
+            <h2>Useful details</h2>
+            <p>Location, price, property type, features, photos, and agent contact help you compare what matters.</p>
+        </article>
+        <article class="about-value">
+            <h2>Direct connection</h2>
+            <p>When a property feels right, customers can contact the responsible agent through an inquiry.</p>
+        </article>
+    </section>
+    <section class="about-story">
+        <h2>Built around the next right step</h2>
+        <p>From the first search to a saved favorite or a conversation with an agent, NivasMitra is designed to reduce
+            friction in the property journey. Our goal is simple: make it easier to discover suitable homes, rentals,
+            and land while giving agents a focused way to share their listings.</p>
+    </section>
+</main>
+{% include 'public_footer.html' %}
+{% endblock %}

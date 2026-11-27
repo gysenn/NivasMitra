@@ -9,12 +9,13 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
-
+import os
 from pathlib import Path
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
+load_dotenv(BASE_DIR / ".env")
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
@@ -25,7 +26,7 @@ SECRET_KEY = 'django-insecure-k-jb8p7oti-ttss7zugds^3y1pswo@t08(f6vq$5wssup@i$to
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', 'testserver', '*']
 
 
 # Application definition
@@ -39,7 +40,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'admin_pannel',
     'agent_pannel',
-    'customer_pannel'
+    'customer_pannel',
+    'account',
 ]
 
 MIDDLEWARE = [
@@ -117,10 +119,44 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS=[BASE_DIR/ "static"]
-
-
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / "media" 
+
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+
+if EMAIL_HOST_USER and EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = "smtp.gmail.com"
+    EMAIL_PORT = 587
+    EMAIL_USE_TLS = True
+    DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    EMAIL_HOST = "localhost"
+    EMAIL_PORT = 25
+    EMAIL_USE_TLS = False
+    DEFAULT_FROM_EMAIL = "noreply@niwasmitra.local"
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+ESEWA_PRODUCT_CODE = "EPAYTEST"
+
+ESEWA_SECRET_KEY = "8gBm/:&EnhH.1/q"
+
+ESEWA_PAYMENT_URL = "https://rc-epay.esewa.com.np/api/epay/main/v2/form"
+
+ESEWA_STATUS_URL = "https://rc.esewa.com.np/api/epay/transaction/status/"
+
+KHALTI_SECRET_KEY = "a8b3dae6bb5a43ceb33a7b2b6505289d"
+
+KHALTI_INITIATE_URL = (
+    "https://dev.khalti.com/api/v2/epayment/initiate/"
+)
+
+KHALTI_LOOKUP_URL = (
+    "https://dev.khalti.com/api/v2/epayment/lookup/"
+)

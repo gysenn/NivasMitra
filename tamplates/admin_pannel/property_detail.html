@@ -1,0 +1,342 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} {{ property.title }} | Admin | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 25px;
+    }
+
+    .detail-card {
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid #e8edf3;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .main-img-box {
+        width: 100%;
+        height: 380px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #f1f5f9;
+        margin-bottom: 15px;
+    }
+
+    .main-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .gallery-row {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+
+    .gallery-thumb {
+        width: 90px;
+        height: 70px;
+        border-radius: 6px;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 1px solid #e2e8f0;
+    }
+
+    .specs-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
+
+    .spec-item {
+        text-align: center;
+    }
+
+    .spec-item i {
+        font-size: 18px;
+        color: var(--secondary-color);
+        margin-bottom: 5px;
+    }
+
+    .spec-item p {
+        font-size: 11px;
+        color: var(--text-color);
+    }
+
+    .spec-item strong {
+        font-size: 13px;
+        color: var(--primary-color);
+    }
+
+    .action-box {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-action-lg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-approve-lg {
+        background: #059669;
+        color: #ffffff;
+    }
+
+    .btn-approve-lg:hover {
+        background: #047857;
+    }
+
+    .btn-reject-lg {
+        background: #ea580c;
+        color: #ffffff;
+    }
+
+    .btn-reject-lg:hover {
+        background: #c2410c;
+    }
+
+    .btn-delete-lg {
+        background: #dc2626;
+        color: #ffffff;
+    }
+
+    .btn-delete-lg:hover {
+        background: #b91c1c;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--secondary-color);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        text-decoration: none;
+    }
+
+    @media (max-width: 900px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'admin_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'admin_pannel/header.html' %}
+        <section class="dashboard-content">
+            <a href="{% url 'admin_properties' %}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to Properties
+            </a>
+
+            <div class="detail-grid">
+                <!-- Left Details -->
+                <div>
+                    <div class="detail-card">
+                        <div class="main-img-box">
+                            {% if property.image %}
+                            <img src="{{ property.image.url }}" alt="{{ property.title }}">
+                            {% else %}
+                            <div
+                                style="display:flex; height:100%; align-items:center; justify-content:center; color:#94a3b8; font-size:40px;">
+                                <i class="fa-solid fa-house"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if gallery_images %}
+                        <div class="gallery-row">
+                            {% for img in gallery_images %}
+                            <img src="{{ img.image.url }}" alt="Gallery Image" class="gallery-thumb">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: flex-start; margin-top: 15px;">
+                            <div>
+                                <span style="font-size: 12px; color: var(--text-color); font-weight: 600;">
+                                    {{property.property_code }}</span>
+                                <h1 style="font-size: 22px; color: var(--primary-color); margin: 4px 0 8px;">
+                                    {{property.title }}</h1>
+                                <p style="color: var(--text-color); font-size: 13px;">
+                                    <i class="fa-solid fa-location-dot" style="color: var(--secondary-color);"></i>
+                                    {{ property.address|default:property.location }}
+                                </p>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="status-badge {{ property.status }}-badge"
+                                    style="font-size: 12px; padding: 6px 14px;">
+                                    {{ property.status|capfirst }}
+                                </span>
+                                <h2 style="font-size: 24px; color: var(--secondary-color); margin-top: 8px;">
+                                    Rs. {{ property.price|floatformat:0 }}
+                                </h2>
+                            </div>
+                        </div>
+
+                        <div class="specs-bar">
+                            <div class="spec-item">
+                                <i class="fa-solid fa-bed"></i>
+                                <p>Bedrooms</p>
+                                <strong>{{ property.bedrooms }}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fa-solid fa-couch"></i>
+                                <p>Halls</p>
+                                <strong>{{ property.halls }}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fa-solid fa-kitchen-set"></i>
+                                <p>Kitchens</p>
+                                <strong>{{ property.kitchens }}</strong>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fa-solid fa-vector-square"></i>
+                                <p>Area</p>
+                                <strong>{{ property.area }} sq.ft.</strong>
+                            </div>
+                            <div class="spec-item">
+                                <i class="fa-solid fa-tag"></i>
+                                <p>Purpose</p>
+                                <strong>{{ property.purpose }}</strong>
+                            </div>
+                        </div>
+
+                        <h3 style="font-size: 15px; margin-bottom: 8px; color: var(--primary-color);">Description</h3>
+                        <p style="font-size: 13px; color: var(--text-color); line-height: 1.6; white-space: pre-line;">
+                            {{ property.description|default:"No description provided for this property." }}
+                        </p>
+                    </div>
+
+                    <!-- Inquiries for this property -->
+                    <div class="detail-card">
+                        <h3 style="font-size: 16px; margin-bottom: 15px; color: var(--primary-color);">Property
+                            Inquiries ({{ inquiries.count }})</h3>
+                        <div class="table-wrapper">
+                            <table class="property-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Contact</th>
+                                        <th>Message</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inq in inquiries %}
+                                    <tr>
+                                        <td><strong>{{ inq.name }}</strong></td>
+                                        <td>{{ inq.email }}<br><small>{{ inq.phone }}</small></td>
+                                        <td>{{ inq.message|truncatechars:60 }}</td>
+                                        <td>{{ inq.created_at|date:"M d, Y" }}</td>
+                                        <td><span class="status-badge {{ inq.status }}-badge">
+                                                {{ inq.status|capfirst}}</span></td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5"
+                                            style="text-align: center; color: var(--text-color); padding: 20px;">
+                                            No inquiries yet for this property.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar Actions & Agent -->
+                <div>
+                    <!-- Moderation Actions -->
+                    <div class="detail-card">
+                        <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--primary-color);">Admin Moderation
+                        </h3>
+                        <p style="font-size: 12px; color: var(--text-color); margin-bottom: 15px;">
+                            Current Status: <strong>{{ property.status|capfirst }}</strong>
+                        </p>
+                        <div class="action-box">
+                            {% if property.status != 'available' %}
+                            <a href="{% url 'admin_approve_property' property.id %}"
+                                class="btn-action-lg btn-approve-lg">
+                                <i class="fa-solid fa-check"></i> Approve & Publish
+                            </a>
+                            {% endif %}
+                            {% if property.status != 'rejected' %}
+                            <a href="{% url 'admin_reject_property' property.id %}" class="btn-action-lg btn-reject-lg">
+                                <i class="fa-solid fa-xmark"></i> Reject Property
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'admin_delete_property' property.id %}" class="btn-action-lg btn-delete-lg"
+                                onclick="return confirm('Permanently delete this property? This cannot be undone.');">
+                                <i class="fa-solid fa-trash"></i> Delete Property
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Agent Card -->
+                    <div class="detail-card">
+                        <h3 style="font-size: 16px; margin-bottom: 15px; color: var(--primary-color);">Assigned Agent
+                        </h3>
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+                            <div class="agent-avatar" style="width: 44px; height: 44px; font-size: 14px;">
+                                {{ property.agent.username|slice:":2"|upper }}
+                            </div>
+                            <div>
+                                <strong style="font-size: 14px; color: var(--primary-color);">
+                                    {{property.agent.get_full_name|default:property.agent.username }}</strong>
+                                <span style="display: block; font-size: 12px; color: var(--text-color);">
+                                    @{{ property.agent.username }}</span>
+                            </div>
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-color); margin-bottom: 6px;">
+                            <i class="fa-solid fa-envelope" style="color: var(--secondary-color); width: 16px;"></i>
+                            {{ property.agent.email }}
+                        </p>
+                        <p style="font-size: 12px; color: var(--text-color);">
+                            <i class="fa-solid fa-phone" style="color: var(--secondary-color); width: 16px;"></i>
+                            {{ property.agent.profile.phone_number|default:"No phone listed" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% include 'admin_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+{% endblock %}

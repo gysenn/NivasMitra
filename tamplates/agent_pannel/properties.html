@@ -1,0 +1,226 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} My Properties | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #ffffff;
+    padding: 16px 20px;
+    border-radius: 10px;
+    border: 1px solid #e8edf3;
+    margin-bottom: 22px;
+}
+.filter-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.filter-tab {
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-color);
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    text-decoration: none;
+    transition: 0.2s;
+}
+.filter-tab.active, .filter-tab:hover {
+    background: var(--secondary-color);
+    color: #ffffff;
+    border-color: var(--secondary-color);
+}
+.filter-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.filter-select, .filter-input {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    outline: none;
+    background: #ffffff;
+}
+.filter-btn {
+    padding: 8px 16px;
+    background: var(--secondary-color);
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.rejected-badge {
+    background: #fef2f2;
+    color: var(--danger-color);
+}
+.btn-action-edit {
+    padding: 6px 10px;
+    background: #eff6ff;
+    color: var(--secondary-color);
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.btn-action-delete {
+    padding: 6px 10px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'agent_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'agent_pannel/header.html' %}
+        <section class="dashboard-content">
+            <div class="content-heading">
+                <div>
+                    <h2>My Properties</h2>
+                    <p>Total {{ total_count }} properties listed under your account.</p>
+                </div>
+                <a href="{% url 'agent_add_property' %}" class="add-property-btn">
+                    <i class="fa-solid fa-plus-circle"></i> Add Property
+                </a>
+            </div>
+
+            <!-- Messages display -->
+            {% if messages %}
+            {% for message in messages %}
+            <div style="background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 12px 16px; border-radius: 7px; margin-bottom: 20px; font-size: 13px;">
+                <i class="fa-solid fa-circle-check"></i> {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            <!-- Filter & Search Bar -->
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <a href="{% url 'agent_properties' %}?status=all{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if selected_status == 'all' %}active{% endif %}">All ({{ total_count }})</a>
+                    <a href="{% url 'agent_properties' %}?status=available{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if selected_status == 'available' %}active{% endif %}">Available ({{ available_count }})</a>
+                    <a href="{% url 'agent_properties' %}?status=pending{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if selected_status == 'pending' %}active{% endif %}">Pending ({{ pending_count }})</a>
+                    <a href="{% url 'agent_properties' %}?status=sold{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if selected_status == 'sold' %}active{% endif %}">Sold ({{ sold_count }})</a>
+                    <a href="{% url 'agent_properties' %}?status=rented{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if selected_status == 'rented' %}active{% endif %}">Rented ({{ rented_count }})</a>
+                    <a href="{% url 'agent_properties' %}?status=rejected{% if search_query %}&q={{ search_query }}{% endif %}" class="filter-tab {% if selected_status == 'rejected' %}active{% endif %}">Rejected</a>
+                </div>
+
+                <form method="GET" action="{% url 'agent_properties' %}" class="filter-form">
+                    {% if selected_status %}
+                    <input type="hidden" name="status" value="{{ selected_status }}">
+                    {% endif %}
+                    <select name="type" class="filter-select" onchange="this.form.submit()">
+                        <option value="all">All Types</option>
+                        {% for type_val, type_label in property_types %}
+                        <option value="{{ type_val }}" {% if selected_type == type_val %}selected{% endif %}>{{ type_label }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search title, city, code..." class="filter-input">
+                    <button type="submit" class="filter-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    {% if search_query %}
+                    <a href="{% url 'agent_properties' %}" style="font-size: 12px; color: var(--text-color);">Clear</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- Properties Table -->
+            <div class="dashboard-card">
+                <div class="table-wrapper">
+                    <table class="property-table">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Location</th>
+                                <th>Type / Purpose</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Listed On</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prop in properties %}
+                            <tr>
+                                <td>
+                                    <div class="property-info">
+                                        <div class="property-image">
+                                            {% if prop.image %}
+                                            <img src="{{ prop.image.url }}" alt="{{ prop.title }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 7px;">
+                                            {% else %}
+                                            <i class="fa-solid fa-house"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <strong>{{ prop.title }}</strong>
+                                            <span>{{ prop.property_code }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><i class="fa-solid fa-location-dot"></i> {{ prop.location }}</td>
+                                <td>{{ prop.property_type }} / <small>{{ prop.purpose }}</small></td>
+                                <td>Rs. {{ prop.price|floatformat:0 }}</td>
+                                <td>
+                                    <span class="status-badge {{ prop.status }}-badge">
+                                        {{ prop.status|capfirst }}
+                                    </span>
+                                </td>
+                                <td>{{ prop.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <div style="display: flex; gap: 6px; align-items: center;">
+                                        <a href="{% url 'agent_edit_property' prop.id %}" class="btn-action-edit" title="Edit">
+                                            <i class="fa-solid fa-pen"></i> Edit
+                                        </a>
+                                        {% if prop.status == 'available' %}
+                                        <a href="{% url 'property_detail' prop.id %}" target="_blank" class="action-btn" title="View Public Page" style="display: inline-flex; align-items: center; justify-content: center;">
+                                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                        </a>
+                                        {% endif %}
+                                        <a href="{% url 'agent_delete_property' prop.id %}" class="btn-action-delete" title="Delete" onclick="return confirm('Are you sure you want to delete this property?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-color);">
+                                    No properties match your filter criteria.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        {% include 'agent_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+{% endblock %}

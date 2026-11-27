@@ -1,0 +1,200 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %}Sales and Rentals | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+    .activity-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .activity-card,
+    .activity-table {
+        background: #ffffff;
+        border: 1px solid #e8edf3;
+        border-radius: 10px;
+        padding: 20px;
+    }
+
+    .activity-card h3 {
+        margin: 8px 0 0;
+        font-size: 28px;
+        color: var(--primary-color);
+    }
+
+    .activity-card p {
+        color: var(--text-color);
+        font-size: 13px;
+    }
+
+    .activity-card.sold {
+        border-top: 4px solid #3b82f6;
+    }
+
+    .activity-card.rented {
+        border-top: 4px solid #8b5cf6;
+    }
+
+    .activity-table {
+        margin-bottom: 24px;
+        overflow-x: auto;
+    }
+
+    .activity-table table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 620px;
+    }
+
+    .activity-table th,
+    .activity-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #eef2f7;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .activity-table th {
+        color: var(--primary-color);
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 700px) {
+        .activity-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'admin_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'admin_pannel/header.html' %}
+        <section class="dashboard-content">
+            <div class="content-heading">
+                <div>
+                    <h2>Sales and Rentals</h2>
+                    <p>Current properties grouped by their latest status update.</p>
+                </div>
+                <a href="{% url 'admin_properties' %}" class="add-property-btn">
+                    <i class="fa-solid fa-building"></i> Manage Properties
+                </a>
+            </div>
+
+            <div class="activity-grid">
+                <div class="activity-card sold">
+                    <p><i class="fa-solid fa-house-circle-check"></i> Sold Properties</p>
+                    <h3>{{ sold_count }}</h3>
+                </div>
+                <div class="activity-card rented">
+                    <p><i class="fa-solid fa-key"></i> Rented Properties</p>
+                    <h3>{{ rented_count }}</h3>
+                </div>
+            </div>
+
+            <div class="activity-table">
+                <div class="card-header">
+                    <div>
+                        <h3>Monthly Activity</h3>
+                        <p>Sold and rented property counts by last update month.</p>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Sold</th>
+                            <th>Rented</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for month in monthly_activity %}
+                        <tr>
+                            <td>{{ month.label }}</td>
+                            <td>{{ month.sold }}</td>
+                            <td>{{ month.rented }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3">No sold or rented properties found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="activity-table">
+                <div class="card-header">
+                    <div>
+                        <h3>Sold Properties</h3>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Agent</th>
+                            <th>Price</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for property in sold_properties %}
+                        <tr>
+                            <td>{{ property.title }}</td>
+                            <td>{{ property.agent.username }}</td>
+                            <td>Rs. {{ property.price|floatformat:0 }}</td>
+                            <td>{{ property.updated_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}<tr>
+                            <td colspan="4">No sold properties found.</td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="activity-table">
+                <div class="card-header">
+                    <div>
+                        <h3>Rented Properties</h3>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Agent</th>
+                            <th>Price</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for property in rented_properties %}
+                        <tr>
+                            <td>{{ property.title }}</td>
+                            <td>{{ property.agent.username }}</td>
+                            <td>Rs. {{ property.price|floatformat:0 }}</td>
+                            <td>{{ property.updated_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}<tr>
+                            <td colspan="4">No rented properties found.</td>
+                        </tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% include 'admin_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+{% endblock %}

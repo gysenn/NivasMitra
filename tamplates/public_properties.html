@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Properties | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}">
+<link rel="stylesheet" href="{% static 'css/index_style.css' %}">
+<style>
+    .public-listings {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 42px 24px 70px;
+    }
+
+    .public-listings h1 {
+        color: var(--secondary-color);
+        margin-bottom: 8px;
+    }
+
+    .public-listings>p {
+        color: var(--secondary-text-color);
+        margin-bottom: 24px;
+    }
+
+    .listing-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .listing-tabs a,
+    .listing-search button {
+        border: 0;
+        border-radius: 6px;
+        padding: 10px 16px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .listing-tabs a {
+        background: #e8f1ee;
+        color: var(--secondary-color);
+    }
+
+    .listing-tabs a.active,
+    .listing-search button {
+        background: var(--secondary-color);
+        color: #fff;
+    }
+
+    .listing-search {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr auto;
+        gap: 10px;
+        margin-bottom: 28px;
+    }
+
+    .listing-search input,
+    .listing-search select,
+    .listing-sort select {
+        min-width: 0;
+        padding: 11px 13px;
+        border: 1px solid #dce5e2;
+        border-radius: 6px;
+        background: #fff;
+        color: var(--secondary-text-color);
+        font: inherit;
+    }
+
+    .listing-search input:focus,
+    .listing-search select:focus,
+    .listing-sort select:focus {
+        outline: 2px solid rgba(22, 112, 92, .2);
+        border-color: var(--primary-color);
+    }
+
+    .listing-sort {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        margin: -12px 0 28px;
+        color: var(--secondary-text-color);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .listing-sort select {
+        min-width: 190px;
+        cursor: pointer;
+    }
+
+    .public-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .public-card {
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #e5ece9;
+        border-radius: 10px;
+        box-shadow: 0 5px 18px rgba(4, 28, 67, .08);
+    }
+
+    .public-card img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .public-card-body {
+        padding: 17px;
+    }
+
+    .public-card h2 {
+        color: var(--secondary-color);
+        font-size: 18px;
+        margin: 8px 0;
+    }
+
+    .public-card p {
+        color: var(--secondary-text-color);
+        font-size: 13px;
+        margin: 7px 0;
+    }
+
+    .public-card .price {
+        color: var(--primary-color);
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .property-purpose {
+        display: inline-block;
+        margin-bottom: 6px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #e8f1ee;
+        color: var(--secondary-color);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .public-card .details {
+        display: inline-block;
+        padding: 9px 13px;
+        border-radius: 6px;
+        background: var(--secondary-color);
+        color: #fff;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .public-card-actions {
+        display: flex;
+        gap: 7px;
+        margin-top: 12px;
+    }
+
+    .public-card-actions a {
+        margin-top: 0;
+    }
+
+    .public-card-actions .buy-link {
+        display: inline-block;
+        padding: 9px 13px;
+        border-radius: 6px;
+        background: var(--primary-color);
+        color: #fff;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .public-card-actions .buy-link:hover {
+        background: var(--secondary-color);
+    }
+
+    .public-pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        margin-top: 32px;
+        color: var(--secondary-text-color);
+        font-size: 13px;
+    }
+
+    .public-pagination a {
+        padding: 9px 14px;
+        border-radius: 6px;
+        background: var(--secondary-color);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .public-pagination a:hover {
+        background: var(--primary-color);
+    }
+
+    @media (max-width: 800px) {
+        .public-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .listing-search {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .listing-sort {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .public-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .listing-search {
+            grid-template-columns: 1fr;
+        }
+
+        .listing-sort {
+            align-items: stretch;
+            flex-direction: column;
+            margin-top: -14px;
+        }
+
+        .listing-sort select {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<header>
+    <div class="logo_img">
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'customer_home' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+        {% else %}
+        <a href="{% url 'index' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+        {% endif %}
+    </div>
+    <nav>
+        <ul>
+            {% if request.user.is_authenticated %}
+            <li><a href="{% url 'customer_home' %}">Home</a></li>
+            <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+            <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+            <li><a href="{% url 'services' %}">Services</a></li>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            <li><a href="{% url 'customer_properties' %}">Explore Properties</a></li>
+            <li><a href="{% url 'customer_dashboard' %}">Dashboard</a></li>
+            <li><a href="#contact-section">Contact</a></li>
+            {% else %}
+            <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+            <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+            <li><a href="{% url 'services' %}">Services</a></li>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="login_Signup_link">
+        {% if request.user.is_authenticated %}
+        {% if request.user.is_staff or request.user.is_superuser or request.user.profile.account_type == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}" class="login_link">Dashboard</a>
+        {% elif request.user.profile.account_type == 'agent' %}
+        <a href="{% url 'agent_dashboard' %}" class="login_link">Dashboard</a>
+        {% else %}
+        <a href="{% url 'customer_dashboard' %}" class="login_link">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="signup_link" style="background-color: var(--danger-color);">Logout</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="login_link">Login</a>
+        <a href="{% url 'signup' %}" class="signup_link">Sign up</a>
+        {% endif %}
+    </div>
+</header>
+<main class="public-listings">
+    <h1>{% if listing_type == 'rent' %}Homes and Spaces for Rent{% else %}Properties for Sale{% endif %}</h1>
+    <p>Search verified NivasMitra listings by location, property type, and maximum price.</p>
+    <div class="listing-tabs"><a href="{% url 'public_properties' 'buy' %}"
+            class="{% if listing_type == 'buy' %}active{% endif %}">Buy</a><a
+            href="{% url 'public_properties' 'rent' %}"
+            class="{% if listing_type == 'rent' %}active{% endif %}">Rent</a></div>
+    <form class="listing-search" method="get">
+        <input name="area" value="{{ area }}" placeholder="Location or area">
+        <select name="property_type" aria-label="Property type">
+            <option value="">All Property Types</option>
+            {% for value, label, is_selected in property_type_options %}
+            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <input name="max_price" value="{{ max_price }}" placeholder="Maximum price">
+        <button type="submit">Search</button>
+    </form>
+    <form class="listing-sort" method="get">
+        <input type="hidden" name="area" value="{{ area }}">
+        <input type="hidden" name="property_type" value="{{ property_type }}">
+        <input type="hidden" name="max_price" value="{{ max_price }}">
+        <label for="property-sort">Sort properties:</label>
+        <select name="sort" id="property-sort" onchange="this.form.submit()">
+            <option value="newest" {% if sort_is_newest %}selected{% endif %}>Newest</option>
+            <option value="price_asc" {% if sort_is_price_asc %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if sort_is_price_desc %}selected{% endif %}>Price: High to Low</option>
+            <option value="area_asc" {% if sort_is_area_asc %}selected{% endif %}>Area: Small to Large</option>
+        </select>
+    </form>
+    <div class="public-grid">
+        {% for prop in properties %}
+        <article class="public-card">
+            {% if prop.image %}<img src="{{ prop.image.url }}" alt="{{ prop.title }}">
+            {% elif prop.gallery_images.all|first %}{% with gallery_image=prop.gallery_images.all|first %}<img
+                src="{{ gallery_image.image.url }}" alt="{{ prop.title }}">{% endwith %}
+            {% else %}<img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property placeholder">{% endif %}
+            <div class="public-card-body">
+                <div class="property-purpose">For {{ prop.purpose }}</div>
+                <div class="price">Rs. {{ prop.price|floatformat:0 }}</div>
+                <h2>{{ prop.title }}</h2>
+                <p>{{ prop.location }}{% if prop.address %}, {{ prop.address }}{% endif %}</p>
+                <p>{{ prop.bedrooms }} Beds | {{ prop.halls }} Halls | {{ prop.kitchens }} Kitchens |
+                    {{ prop.area}} sq.ft.</p>
+                <div class="public-card-actions">
+                    <a class="buy-link"
+                        href="{% if user.is_authenticated and user.profile.account_type == 'customer' %}{% url 'payment_form' prop.id %}{% else %}{% url 'property_detail' prop.id %}#detailInquiryForm{% endif %}">
+                        {{ prop.action_label }}
+                    </a>
+                    <a class="details" href="{% url 'property_detail' prop.id %}">Details</a>
+                </div>
+            </div>
+        </article>
+        {% empty %}<p>No properties match your search.</p>{% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav class="public-pagination" aria-label="Property pages">
+        {% if page_obj.has_previous %}<a
+            href="?page={{ page_obj.previous_page_number }}{% if area %}&area={{ area|urlencode }}{% endif %}{% if property_type %}&property_type={{ property_type|urlencode }}{% endif %}{% if max_price %}&max_price={{ max_price|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by|urlencode }}{% endif %}">&laquo;
+            Previous</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a
+            href="?page={{ page_obj.next_page_number }}{% if area %}&area={{ area|urlencode }}{% endif %}{% if property_type %}&property_type={{ property_type|urlencode }}{% endif %}{% if max_price %}&max_price={{ max_price|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by|urlencode }}{% endif %}">Next
+            &raquo;</a>{% endif %}
+    </nav>
+    {% endif %}
+</main>
+{% include 'public_footer.html' %}
+{% endblock %}

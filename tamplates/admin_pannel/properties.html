@@ -1,0 +1,286 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Properties Management | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+    .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        background: #ffffff;
+        padding: 16px 20px;
+        border-radius: 10px;
+        border: 1px solid #e8edf3;
+        margin-bottom: 22px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .filter-tab {
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-color);
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .filter-tab.active,
+    .filter-tab:hover {
+        background: var(--secondary-color);
+        color: #ffffff;
+        border-color: var(--secondary-color);
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .filter-select,
+    .filter-input {
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        font-size: 12px;
+        outline: none;
+        background: #ffffff;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        background: var(--secondary-color);
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .rejected-badge {
+        background: #fef2f2;
+        color: var(--danger-color);
+    }
+
+    .btn-approve {
+        color: #059669;
+        background: #ecfdf5;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-right: 4px;
+    }
+
+    .btn-reject {
+        color: #dc2626;
+        background: #fef2f2;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-right: 4px;
+    }
+
+    .btn-delete {
+        color: #991b1b;
+        background: #fee2e2;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'admin_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'admin_pannel/header.html' %}
+        <section class="dashboard-content">
+            <div class="content-heading">
+                <div>
+                    <h2>Properties Directory</h2>
+                    <p>Total {{ total_count }} properties registered across the platform.</p>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <a href="{% url 'admin_properties' %}?status=all"
+                        class="filter-tab {% if selected_status == 'all' %}active{% endif %}">
+                        All (<span>{{ total_count }}</span>)
+                    </a>
+                    <a href="{% url 'admin_properties' %}?status=pending"
+                        class="filter-tab {% if selected_status == 'pending' %}active{% endif %}">
+                        Pending (<span>{{ pending_count }}</span>)
+                    </a>
+                    <a href="{% url 'admin_properties' %}?status=available"
+                        class="filter-tab {% if selected_status == 'available' %}active{% endif %}">
+                        Available (<span>{{ available_count }}</span>)
+                    </a>
+                    <a href="{% url 'admin_properties' %}?status=sold"
+                        class="filter-tab {% if selected_status == 'sold' %}active{% endif %}">
+                        Sold (<span>{{ sold_count }}</span>)
+                    </a>
+                    <a href="{% url 'admin_properties' %}?status=rejected{% if search_query %}&q={{ search_query }}{% endif %}"
+                        class="filter-tab {% if selected_status == 'rejected' %}active{% endif %}">Rejected</a>
+                </div>
+
+                <form method="GET" action="{% url 'admin_properties' %}" class="filter-form">
+                    {% if selected_status %}
+                    <input type="hidden" name="status" value="{{ selected_status }}">
+                    {% endif %}
+                    <select name="purpose" class="filter-select" onchange="this.form.submit()">
+                        <option value="all">All Purposes</option>
+                        {% for purpose_val, purpose_label, is_selected in purpose_options %}
+                        <option value="{{ purpose_val }}" {% if is_selected %}selected{% endif %}>{{ purpose_label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <select name="type" class="filter-select" onchange="this.form.submit()">
+                        <option value="all">All Types</option>
+                        {% for type_val, type_label, is_selected in property_type_options %}
+                        <option value="{{ type_val }}" {% if is_selected %}selected{% endif %}>{{ type_label }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search title, city, agent..."
+                        class="filter-input">
+                    <button type="submit" class="filter-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </form>
+            </div>
+
+            <!-- Properties Table -->
+            <div class="dashboard-card">
+                <div class="table-wrapper">
+                    <table class="property-table">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Location</th>
+                                <th>Type / Purpose</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Feature Request</th>
+                                <th>Agent</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prop in properties %}
+                            <tr>
+                                <td>
+                                    <div class="property-info">
+                                        <div class="property-image">
+                                            {% if prop.image %}
+                                            <img src="{{ prop.image.url }}" alt="{{ prop.title }}"
+                                                style="width: 100%; height: 100%; object-fit: cover; border-radius: 7px;">
+                                            {% else %}
+                                            <i class="fa-solid fa-house"></i>
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <strong>{{ prop.title }}</strong>
+                                            <span>{{ prop.property_code }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><i class="fa-solid fa-location-dot"></i> {{ prop.location }}</td>
+                                <td>{{ prop.property_type }} / <small>{{ prop.purpose }}</small></td>
+                                <td>Rs. {{ prop.price|floatformat:0 }}</td>
+                                <td>
+                                    <span class="status-badge {{ prop.status }}-badge">
+                                        {{ prop.status|capfirst }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if prop.is_featured %}
+                                    <span class="status-badge available-badge">Featured</span>
+                                    <div style="margin-top: 6px;">
+                                        <a href="{% url 'admin_remove_featured' prop.id %}" class="btn-reject">Remove
+                                            Featured</a>
+                                    </div>
+                                    {% elif prop.featured_request_status == 'pending' %}
+                                    <span class="status-badge pending-badge">Pending</span>
+                                    <div style="margin-top: 6px; white-space: nowrap;">
+                                        <a href="{% url 'admin_approve_feature_request' prop.id %}"
+                                            class="btn-approve">Approve</a>
+                                        <a href="{% url 'admin_reject_feature_request' prop.id %}"
+                                            class="btn-reject">Reject</a>
+                                    </div>
+                                    {% elif prop.featured_request_status == 'approved' %}
+                                    <span class="status-badge rejected-badge">Not Featured</span>
+                                    {% elif prop.featured_request_status == 'rejected' %}
+                                    <span class="status-badge rejected-badge">Rejected</span>
+                                    {% else %}
+                                    <span style="color: var(--text-color); font-size: 11px;">No request</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="agent">
+                                        <div class="agent-avatar">{{ prop.agent.username|slice:":2"|upper }}</div>
+                                        <span>{{prop.agent.get_full_name|default:prop.agent.username }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 4px;">
+                                        <a href="{% url 'admin_property_detail' prop.id %}" class="action-btn"
+                                            title="View Property Details"
+                                            style="display: inline-flex; align-items: center; justify-content: center;">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
+                                        {% if prop.status == 'pending' or prop.status == 'rejected' %}
+                                        <a href="{% url 'admin_approve_property' prop.id %}" class="btn-approve"
+                                            title="Approve">
+                                            <i class="fa-solid fa-check"></i> Approve
+                                        </a>
+                                        {% endif %}
+                                        {% if prop.status == 'pending' or prop.status == 'available' %}
+                                        <a href="{% url 'admin_reject_property' prop.id %}" class="btn-reject"
+                                            title="Reject">
+                                            <i class="fa-solid fa-xmark"></i> Reject
+                                        </a>
+                                        {% endif %}
+                                        <a href="{% url 'admin_delete_property' prop.id %}" class="btn-delete"
+                                            title="Delete Property"
+                                            onclick="return confirm('Are you sure you want to permanently delete this property?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 30px; color: var(--text-color);">
+                                    No properties match the selected criteria.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        {% include 'admin_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+{% endblock %}

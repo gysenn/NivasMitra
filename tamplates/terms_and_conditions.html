@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Terms & Conditions | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}">
+<link rel="stylesheet" href="{% static 'css/index_style.css' %}">
+<link rel="stylesheet" href="{% static 'css/legal_pages.css' %}">
+{% endblock %}
+{% block content %}
+<header class="legal-header">
+    <div class="logo_img">
+        <a href="{% url 'index' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+    </div>
+    <a class="legal-back-link" href="{% url 'index' %}">Back to home</a>
+</header>
+<main class="legal-page">
+    <p class="legal-eyebrow">NivasMitra</p>
+    <h1>Terms &amp; Conditions</h1>
+    <p class="legal-intro">By using NivasMitra, you agree to use the platform responsibly and follow the terms below.
+    </p>
+
+    <section class="legal-section">
+        <h2>Using NivasMitra</h2>
+        <p>You must provide accurate information when creating an account or submitting an inquiry. Keep your login
+            credentials private and notify us if you believe your account has been used without permission.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Listings and inquiries</h2>
+        <p>Property information is supplied by agents and may change. NivasMitra does not guarantee the availability,
+            accuracy, condition, price, or legal status of a listing. Confirm important details directly with the
+            relevant agent before making a decision.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Acceptable conduct</h2>
+        <p>You may not misuse the platform, submit false or misleading information, interfere with its operation,
+            attempt unauthorized access, or use inquiries to harass other users or agents.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Accounts and access</h2>
+        <p>We may suspend or remove accounts that violate these terms, compromise platform security, or misuse other
+            users’ information. You may stop using the service at any time.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Limitation of responsibility</h2>
+        <p>NivasMitra provides a platform for property discovery and communication. We are not a party to agreements
+            between customers and agents and are not responsible for transactions, negotiations, or services arranged
+            outside the platform.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Changes to these terms</h2>
+        <p>We may update these terms when the service changes. Continued use of NivasMitra after an update means you
+            accept the revised terms.</p>
+    </section>
+    <p class="legal-updated">Last updated: September 8, 2026</p>
+</main>
+{% include 'public_footer.html' %}
+{% endblock %}

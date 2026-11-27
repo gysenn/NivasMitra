@@ -1,0 +1,242 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Customer Dashboard | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+.fav-grid-preview {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+.fav-mini-card {
+    display: flex;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #e8edf3;
+    border-radius: 8px;
+    align-items: center;
+}
+.fav-mini-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #f1f5f9;
+}
+.fav-mini-info h4 {
+    font-size: 13px;
+    color: var(--primary-color);
+    margin-bottom: 2px;
+}
+.fav-mini-info p {
+    font-size: 11px;
+    color: var(--text-color);
+    margin-bottom: 4px;
+}
+.fav-mini-info strong {
+    font-size: 12px;
+    color: var(--secondary-color);
+}
+@media (max-width: 650px) {
+    .fav-grid-preview {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'customer_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'customer_pannel/header.html' %}
+        <section class="dashboard-content">
+            <div class="content-heading">
+                <div>
+                    <h2>Welcome to NivasMitra</h2>
+                    <p>Search, save, and connect with verified agents to find your dream property in Nepal.</p>
+                </div>
+                <a href="{% url 'customer_properties' %}" class="add-property-btn">
+                    <i class="fa-solid fa-magnifying-glass"></i> Explore Homes
+                </a>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                <!-- Saved Properties -->
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <div>
+                            <p>Saved Homes</p>
+                            <h3 class="counter" data-target="{{ total_favorites }}">{{ total_favorites }}</h3>
+                        </div>
+                        <div class="stat-icon red">
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                    </div>
+                    <div class="stat-bottom">
+                        <span class="positive"><i class="fa-solid fa-bookmark"></i> Bookmarked</span>
+                        <span>in your list</span>
+                    </div>
+                </div>
+
+                <!-- Inquiries Sent -->
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <div>
+                            <p>Inquiries Sent</p>
+                            <h3 class="counter" data-target="{{ total_inquiries }}">{{ total_inquiries }}</h3>
+                        </div>
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                    </div>
+                    <div class="stat-bottom">
+                        <span class="positive"><i class="fa-solid fa-comments"></i> Inquiries</span>
+                        <span>sent to agents</span>
+                    </div>
+                </div>
+
+                <!-- Available Homes -->
+                <div class="stat-card">
+                    <div class="stat-card-top">
+                        <div>
+                            <p>Available Properties</p>
+                            <h3 class="counter" data-target="{{ total_available_homes }}">{{ total_available_homes }}</h3>
+                        </div>
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-house-circle-check"></i>
+                        </div>
+                    </div>
+                    <div class="stat-bottom">
+                        <span class="positive"><i class="fa-solid fa-check"></i> Live</span>
+                        <span>ready to view</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Homes Preview -->
+            <div class="dashboard-card" style="margin-bottom: 20px;">
+                <div class="card-header">
+                    <div>
+                        <h3>Recently Saved Homes</h3>
+                        <p>Properties you bookmarked</p>
+                    </div>
+                    <a href="{% url 'customer_favorites' %}" class="view-all" style="font-size: 11px; color: var(--secondary-color); font-weight: 600;">View All</a>
+                </div>
+
+                <div class="fav-grid-preview">
+                    {% for fav in recent_favorites %}
+                    <div class="fav-mini-card">
+                        {% if fav.property.image %}
+                        <img src="{{ fav.property.image.url }}" alt="{{ fav.property.title }}" class="fav-mini-thumb">
+                        {% else %}
+                        <div class="fav-mini-thumb" style="display:flex; align-items:center; justify-content:center; color:#94a3b8;"><i class="fa-solid fa-house"></i></div>
+                        {% endif %}
+                        <div class="fav-mini-info" style="flex:1;">
+                            <h4>{{ fav.property.title|truncatechars:28 }}</h4>
+                            <p><i class="fa-solid fa-location-dot"></i> {{ fav.property.location }}</p>
+                            <strong>Rs. {{ fav.property.price|floatformat:0 }}</strong>
+                        </div>
+                        <a href="{% url 'property_detail' fav.property.id %}" class="action-btn" title="View Details" style="display:flex; align-items:center; justify-content:center;">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    {% empty %}
+                    <div style="grid-column: 1 / -1; padding: 20px; text-align: center; color: var(--text-color);">
+                        You have not saved any properties yet. <a href="{% url 'customer_properties' %}" style="color: var(--secondary-color); font-weight: 600;">Browse Homes</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Inquiries & Quick Actions -->
+            <div class="bottom-grid">
+                <!-- My Inquiries -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>My Inquiries</h3>
+                            <p>Recent communications sent to agents</p>
+                        </div>
+                        <a href="{% url 'customer_inquiries' %}" class="view-all" style="font-size: 11px; color: var(--secondary-color); font-weight: 600;">View All</a>
+                    </div>
+
+                    <div class="inquiry-list">
+                        {% for inq in recent_inquiries %}
+                        <div class="inquiry-item">
+                            <div class="quick-icon blue" style="width:34px; height:34px; margin-right:10px;">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div class="inquiry-info">
+                                <strong>{{ inq.property.title }}</strong>
+                                <span>Message: {{ inq.message|truncatechars:45 }}</span>
+                                <small>Sent {{ inq.created_at|timesince }} ago</small>
+                            </div>
+                            <span class="status-badge {{ inq.status }}-badge">
+                                {{ inq.status|capfirst }}
+                            </span>
+                        </div>
+                        {% empty %}
+                        <p style="padding: 15px; font-size: 12px; color: var(--text-color);">No inquiries submitted yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <p>Helpful shortcuts</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <a href="{% url 'customer_properties' %}" class="quick-action" style="display: flex; align-items: center; width: 100%; border: none; background: transparent; text-align: left;">
+                            <div class="quick-icon blue">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </div>
+                            <div>
+                                <strong>Browse All Properties</strong>
+                                <span>Search houses, apartments, lands</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+
+                        <a href="{% url 'customer_favorites' %}" class="quick-action" style="display: flex; align-items: center; width: 100%; border: none; background: transparent; text-align: left;">
+                            <div class="quick-icon red">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <div>
+                                <strong>Saved Homes</strong>
+                                <span>Review your bookmarks</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+
+                        <a href="{% url 'customer_profile' %}" class="quick-action" style="display: flex; align-items: center; width: 100%; border: none; background: transparent; text-align: left;">
+                            <div class="quick-icon green">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <strong>Update My Profile</strong>
+                                <span>Manage contact information</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+        {% include 'customer_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+{% endblock %}

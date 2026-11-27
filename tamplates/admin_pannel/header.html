@@ -1,0 +1,102 @@
+<!-- TOP HEADER -->
+<header class="top-header">
+
+    <div class="header-left">
+
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="page-title">
+            <h1>{{ page_title }}</h1>
+            <p>{{ page_description }}</p>
+        </div>
+
+    </div>
+
+
+    <div class="header-right">
+
+        <!-- Search -->
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search...">
+        </div>
+
+
+        <!-- Notification -->
+        <a class="header-icon notification-btn" href="{% url 'admin_notification' %}">
+            <i class="fa-regular fa-bell"></i>
+            {% if unread_notifications_count %}
+            <span class="notification-number">{{ unread_notifications_count }}</span>
+            {% endif %}
+        </a>
+
+        <!-- Admin Profile -->
+        <div class="admin-profile" id="adminProfile">
+
+            <div class="profile-image">
+                {% if request.user.profile.profile_picture %}
+                <img src="{{ request.user.profile.profile_picture.url }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                {% else %}
+                <i class="fa-solid fa-user"></i>
+                {% endif %}
+            </div>
+
+            <div class="profile-info">
+                <strong>{{ request.user.username|capfirst|default:"Admin" }}</strong>
+                <span>Administrator</span>
+            </div>
+
+            <i class="fa-solid fa-chevron-down profile-arrow"></i>
+
+
+            <!-- Profile Dropdown -->
+            <div class="profile-dropdown">
+
+                <div class="dropdown-header">
+                    <div class="dropdown-image">
+                        {% if request.user.profile.profile_picture %}
+                        <img src="{{ request.user.profile.profile_picture.url }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        {% else %}
+                        <i class="fa-solid fa-user"></i>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <strong>{{ request.user.username|capfirst|default:"Admin" }}</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="{% url 'admin_profile' %}" class="dropdown-item">
+                    <i class="fa-regular fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+
+                <a href="{% url 'admin_settings' %}" class="dropdown-item">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </a>
+
+                <a href="{% url 'admin_notification' %}" class="dropdown-item">
+                    <i class="fa-regular fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <a href="{% url 'logout' %}" class="dropdown-item logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>

@@ -17,18 +17,44 @@
                 <div class="form_title">
                     <h1>Login</h1>
                 </div>
-                <form action="">
+                <form action="" method="post" id="loginForm">
+                    {% csrf_token %}
+                    {% if error %}
+                    <div id="login_error"
+                        style="color: var(--danger-color); font-size: 13px; margin-bottom: 15px; text-align: center; font-weight: 500;">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+                    <!-- Gmail -->
                     <div class="input_box">
+
                         <label for="ugmail">Gmail</label>
-                        <input type="text" name="user_gmail" id="ugmail">
+
+                        <input type="email" name="user_gmail" id="ugmail" placeholder="Enter your Gmail"
+                            onblur="validateEmail()">
+
+                        <span id="email_error">{% if email_error %}{{email_error}}{% endif %}</span>
+
                     </div>
+                    <!-- Password -->
                     <div class="input_box">
+
                         <label for="upassword">Password</label>
-                        <input type="text" name="user_password" id="upassword">
+
+                        <div class="password_box">
+
+                            <input type="password" name="user_password" id="upassword" placeholder="Enter password"
+                                onblur="validatePassword()">
+
+                            <i class="fa-solid fa-eye password_toggle" onclick="togglePassword('upassword', this)">
+                            </i>
+
+                        </div>
+
+                        <span id="password_error">{% if password_error %}{{password_error}}{% endif %}</span>
+
                     </div>
-                    <div class="forget_password">
-                        <a href="" class="forgot_password_link">Forgot Password?</a>
-                    </div>
+
                     <div class="form_btn">
                         <input type="submit" value="Login">
                     </div>
@@ -36,10 +62,10 @@
                 </form>
             </div>
         </div>
-        <a href="#" onclick="history.back(); return false;" class="back_to_website_link"><i
-                class="fa-solid fa-angle-left"></i>
+        <a href="{% url 'index' %}" class="back_to_website_link"><i class="fa-solid fa-angle-left"></i>
             <span>Back to Website</span>
         </a>
     </section>
 </main>
+<script src="{% static 'js/validation.js' %}"></script>
 {% endblock %}

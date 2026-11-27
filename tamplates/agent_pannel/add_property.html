@@ -1,0 +1,350 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Add New Property | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+    .form-card {
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid #e8edf3;
+        padding: 30px;
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 18px;
+    }
+
+    .form-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--primary-color);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        padding: 11px 14px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+        font-size: 13px;
+        outline: none;
+        transition: 0.2s;
+        background: #ffffff;
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 110px;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+        border-color: var(--secondary-color);
+    }
+
+    .form-input.error {
+        border-color: var(--danger-color);
+    }
+
+    .field-error {
+        color: var(--danger-color);
+        font-size: 11px;
+        margin-top: 4px;
+        display: none;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--secondary-color);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        text-decoration: none;
+    }
+
+    .alert-error {
+        background: #fef2f2;
+        border: 1px solid #f87171;
+        color: #991b1b;
+        padding: 12px 16px;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'agent_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'agent_pannel/header.html' %}
+        <section class="dashboard-content">
+            <a href="{% url 'agent_properties' %}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to My Properties
+            </a>
+
+            <div class="form-card">
+                <h2 style="font-size: 20px; margin-bottom: 6px; color: var(--primary-color);">List a New Property</h2>
+                <p style="font-size: 13px; color: var(--text-color); margin-bottom: 24px;">Submit property details. It
+                    will be sent to the administrator for review and approval.</p>
+
+                {% if error %}
+                <div class="alert-error">
+                    <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{% url 'agent_add_property' %}" enctype="multipart/form-data"
+                    id="propertyForm" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="id_title">Property Title *</label>
+                        <input type="text" name="title" id="id_title" class="form-input"
+                            placeholder="e.g. Modern 3BHK Apartment in Jhamsikhel" required>
+                        <span class="field-error" id="titleError">Title is required (min 5 characters).</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_property_type">Property Type *</label>
+                            <select name="property_type" id="id_property_type" class="form-select" required>
+                                {% for val, label in property_types %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_purpose">Purpose *</label>
+                            <select name="purpose" id="id_purpose" class="form-select" required>
+                                {% for val, label in purpose_choices %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_price">Price (NPR) *</label>
+                            <input type="number" name="price" id="id_price" class="form-input"
+                                placeholder="e.g. 25000000" min="0" step="1000" required>
+                            <span class="field-error" id="priceError">Please enter a valid price greater than 0.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_location">City / District *</label>
+                            <input type="text" name="location" id="id_location" class="form-input"
+                                placeholder="e.g. Lalitpur" required>
+                            <span class="field-error" id="locationError">Location is required.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_address">Full Street Address</label>
+                        <input type="text" name="address" id="id_address" class="form-input"
+                            placeholder="e.g. Sanepa Road, Ward 2, Lalitpur">
+                        <span class="field-error" id="addressError">Location is required.</span>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="id_bedrooms">Bedrooms</label>
+                            <input type="number" name="bedrooms" id="id_bedrooms" class="form-input" value="0" min="0"
+                                onblur="validateNonNegativeNumber(this, 'bedroomsError')">
+                            <span class="field-error" id="bedroomsError">Bedrooms must be 0 or greater.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_halls">Halls</label>
+                            <input type="number" name="halls" id="id_halls" class="form-input" value="0" min="0"
+                                onblur="validateNonNegativeNumber(this, 'hallsError')">
+                            <span class="field-error" id="hallsError">Halls must be 0 or greater.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_kitchens">Kitchens</label>
+                            <input type="number" name="kitchens" id="id_kitchens" class="form-input" value="0" min="0"
+                                onblur="validateNonNegativeNumber(this, 'kitchensError')">
+                            <span class="field-error" id="kitchensError">Kitchens must be 0 or greater.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_area">Area (sq. ft.)</label>
+                            <input type="number" name="area" id="id_area" class="form-input" value="0" min="0"
+                                onblur="validateNonNegativeNumber(this, 'areaError')">
+                            <span class="field-error" id="areaError">Area must be 0 or greater.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_description">Property Description</label>
+                        <textarea name="description" id="id_description" class="form-textarea"
+                            placeholder="Describe the property highlights, neighborhood, parking, amenities, etc."></textarea>
+                        <span class="field-error" id="descriptionError">Please write a property description.</span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="id_image">Main Cover Image</label>
+                            <input type="file" name="image" id="id_image" class="form-input" accept="image/*">
+                        </div>
+                        <div class="form-group">
+                            <label for="id_gallery">Gallery Images (Multiple)</label>
+                            <input type="file" name="gallery_images" id="id_gallery" class="form-input" accept="image/*"
+                                multiple>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="is_featured" value="1">
+                            <span>Request Featured Listing Review</span>
+                        </label>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px;">
+                        <a href="{% url 'agent_properties' %}" class="add-property-btn"
+                            style="background: #e2e8f0; color: var(--primary-color);">Cancel</a>
+                        <button type="submit" class="add-property-btn">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> Submit Property
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+        {% include 'agent_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("propertyForm");
+        const titleInput = document.getElementById("id_title");
+        const priceInput = document.getElementById("id_price");
+        const locationInput = document.getElementById("id_location");
+        const addressInput = document.getElementById("id_address");
+        const bedroomsInput = document.getElementById("id_bedrooms");
+        const hallsInput = document.getElementById("id_halls");
+        const kitchensInput = document.getElementById("id_kitchens");
+        const areaInput = document.getElementById("id_area");
+        const descriptionInput = document.getElementById("id_description");
+
+        function validateField(input, errorEl, validator) {
+            const isValid = validator(input.value.trim());
+            if (!isValid) {
+                input.classList.add("error");
+                errorEl.style.display = "block";
+            } else {
+                input.classList.remove("error");
+                errorEl.style.display = "none";
+            }
+            return isValid;
+        }
+
+        window.validateNonNegativeNumber = function (input, errorId) {
+            const errorEl = document.getElementById(errorId);
+            if (!errorEl) return true;
+            const value = Number(input.value);
+            const isValid = !isNaN(value) && value >= 0;
+            if (!isValid) {
+                input.classList.add("error");
+                errorEl.style.display = "block";
+            } else {
+                input.classList.remove("error");
+                errorEl.style.display = "none";
+            }
+            return isValid;
+        };
+
+        titleInput.addEventListener("blur", function () {
+            validateField(titleInput, document.getElementById("titleError"), val => val.length >= 5);
+        });
+
+        priceInput.addEventListener("blur", function () {
+            validateField(priceInput, document.getElementById("priceError"), val => {
+                const num = parseFloat(val);
+                return !isNaN(num) && num > 0;
+            });
+        });
+
+        locationInput.addEventListener("blur", function () {
+            validateField(locationInput, document.getElementById("locationError"), val => val.length >= 2);
+        });
+        addressInput.addEventListener("blur", function () {
+            validateField(addressInput, document.getElementById("addressError"), val => val.length >= 2);
+        });
+        descriptionInput.addEventListener("blur", function () {
+            validateField(descriptionInput, document.getElementById("descriptionError"), val => val.length >= 2);
+        });
+
+        bedroomsInput.addEventListener("blur", function () {
+            validateNonNegativeNumber(bedroomsInput, "bedroomsError");
+        });
+
+        hallsInput.addEventListener("blur", function () {
+            validateNonNegativeNumber(hallsInput, "hallsError");
+        });
+        kitchensInput.addEventListener("blur", function () {
+            validateNonNegativeNumber(kitchensInput, "kitchensError");
+        });
+
+        areaInput.addEventListener("blur", function () {
+            validateNonNegativeNumber(areaInput, "areaError");
+        });
+
+        form.addEventListener("submit", function (e) {
+            const isTitleValid = validateField(titleInput, document.getElementById("titleError"), val => val.length >= 5);
+            const isPriceValid = validateField(priceInput, document.getElementById("priceError"), val => {
+                const num = parseFloat(val);
+                return !isNaN(num) && num > 0;
+            });
+            const isLocationValid = validateField(locationInput, document.getElementById("locationError"), val => val.length >= 2);
+            const isaddressValid = validateField(addressInput, document.getElementById("addressError"), val => val.length >= 2);
+            const isdescriptionValid = validateField(descriptionInput, document.getElementById("descriptionError"), val => val.length >= 2);
+            const isBedroomsValid = validateNonNegativeNumber(bedroomsInput, "bedroomsError");
+            const isHallsValid = validateNonNegativeNumber(hallsInput, "hallsError");
+            const isKitchensValid = validateNonNegativeNumber(kitchensInput, "kitchensError");
+            const isAreaValid = validateNonNegativeNumber(areaInput, "areaError");
+
+            if (!isTitleValid || !isPriceValid || !isLocationValid || !isaddressValid || !isdescriptionValid || !isBedroomsValid || !isHallsValid || !isKitchensValid || !isAreaValid) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}

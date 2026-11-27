@@ -1,0 +1,606 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Explore Properties | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+    .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        background: #ffffff;
+        padding: 16px 20px;
+        border-radius: 10px;
+        border: 1px solid #e8edf3;
+        margin-bottom: 25px;
+    }
+
+    .recommendation-section {
+        position: relative;
+        margin-bottom: 28px;
+        padding: 20px;
+        border: 1px solid #e8edf3;
+        border-radius: 10px;
+        background: #f8fafc;
+    }
+
+    .recommendation-carousel-shell {
+        position: relative;
+        padding: 0 42px;
+    }
+
+    .recommendation-carousel {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        padding-bottom: 8px;
+        scrollbar-width: thin;
+        scroll-behavior: smooth;
+        scrollbar-width: none;
+    }
+
+    .recommendation-carousel::-webkit-scrollbar {
+        display: none;
+    }
+
+    .recommendation-arrow {
+        position: absolute;
+        top: 50%;
+        z-index: 2;
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 50%;
+        background: var(--secondary-color);
+        color: #ffffff;
+        cursor: pointer;
+        transform: translateY(-50%);
+    }
+
+    .recommendation-arrow:hover {
+        background: var(--primary-color);
+    }
+
+    .recommendation-arrow-left {
+        left: 0;
+    }
+
+    .recommendation-arrow-right {
+        right: 0;
+    }
+
+    .recommendation-card {
+        flex: 0 0 calc((100% - 32px) / 3);
+        min-width: 0;
+        min-height: 430px;
+        overflow: hidden;
+        border: 1px solid #e8edf3;
+        border-radius: 9px;
+        background: #ffffff;
+    }
+
+    .recommendation-image {
+        height: 200px;
+        background: #e2e8f0;
+    }
+
+    .recommendation-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .recommendation-body {
+        padding: 12px;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .recommendation-body h3 {
+        margin: 8px 0 5px;
+        color: var(--primary-color);
+        font-size: 14px;
+    }
+
+    .recommendation-body p {
+        margin-bottom: 10px;
+        color: var(--text-color);
+        font-size: 12px;
+    }
+
+    .recommendation-body .btn-view-details {
+        margin-top: auto;
+    }
+
+    .recommendation-body .p-badge {
+        position: static;
+        display: inline-block;
+    }
+
+    @media (max-width: 600px) {
+        .recommendation-carousel-shell {
+            padding: 0;
+        }
+
+        .recommendation-arrow {
+            display: none;
+        }
+
+        .recommendation-card {
+            flex-basis: 100%;
+        }
+    }
+
+    @media (min-width: 601px) and (max-width: 900px) {
+        .recommendation-card {
+            flex-basis: calc((100% - 16px) / 2);
+        }
+    }
+
+    .filter-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .filter-select,
+    .filter-input {
+        padding: 9px 14px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+        font-size: 13px;
+        outline: none;
+        background: #ffffff;
+    }
+
+    .filter-btn {
+        padding: 9px 16px;
+        background: var(--secondary-color);
+        color: #ffffff;
+        border: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .props-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+    }
+
+    .p-card {
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid #e8edf3;
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .p-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .p-img-box {
+        position: relative;
+        width: 100%;
+        height: 200px;
+        background: #f1f5f9;
+    }
+
+    .p-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .p-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: var(--secondary-color);
+        color: #ffffff;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .p-fav-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        transition: 0.2s;
+    }
+
+    .p-fav-btn.favorited,
+    .p-fav-btn:hover {
+        color: #ef4444;
+        background: #ffffff;
+    }
+
+    .p-body {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .p-price {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--secondary-color);
+        margin-bottom: 6px;
+    }
+
+    .p-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 6px;
+        line-height: 1.3;
+    }
+
+    .p-location {
+        font-size: 12px;
+        color: var(--text-color);
+        margin-bottom: 14px;
+    }
+
+    .p-specs {
+        display: flex;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid #f1f5f9;
+        border-bottom: 1px solid #f1f5f9;
+        margin-bottom: 14px;
+        font-size: 12px;
+        color: var(--text-color);
+    }
+
+    .p-specs span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .p-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+    }
+
+    .property-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .customer-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 24px 0 12px;
+    }
+
+    .customer-pagination a,
+    .customer-pagination span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 42px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #dfe7ef;
+        background: #fff;
+        color: var(--primary-color);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .customer-pagination .current {
+        background: var(--secondary-color);
+        border-color: var(--secondary-color);
+        color: #fff;
+    }
+
+    .btn-view-details {
+        padding: 8px 16px;
+        background: var(--secondary-color);
+        color: #ffffff;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-view-details:hover {
+        background: var(--text-color);
+    }
+
+    .btn-buy-property {
+        padding: 8px 12px;
+        background: var(--primary-color);
+        color: #ffffff;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-buy-property:hover {
+        background: var(--secondary-color);
+    }
+
+    @media (max-width: 1100px) {
+        .props-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 650px) {
+        .props-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'customer_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'customer_pannel/header.html' %}
+        <section class="dashboard-content">
+            <section class="recommendation-section">
+                <div class="content-heading">
+                    <div>
+                        <h2>Recommended Properties</h2>
+                        <p>Popular properties ranked by inquiries and saved homes.</p>
+                    </div>
+                </div>
+                <div class="recommendation-carousel-shell">
+                    <button type="button" class="recommendation-arrow recommendation-arrow-left"
+                        id="recommendation-previous" aria-label="Previous recommendations">
+                        <i class="fa-solid fa-angle-left"></i>
+                    </button>
+                    <button type="button" class="recommendation-arrow recommendation-arrow-right"
+                        id="recommendation-next" aria-label="Next recommendations">
+                        <i class="fa-solid fa-angle-right"></i>
+                    </button>
+                    <div class="recommendation-carousel" id="recommendation-carousel">
+                        {% for prop in recommended_properties %}
+                        <article class="p-card recommendation-card">
+                            <div class="p-img-box recommendation-image">
+                                {% if prop.image %}
+                                <img src="{{ prop.image.url }}" alt="{{ prop.title }}">
+                                {% elif prop.gallery_images.all|first %}
+                                {% with gallery_image=prop.gallery_images.all|first %}
+                                <img src="{{ gallery_image.image.url }}" alt="{{ prop.title }}">
+                                {% endwith %}
+                                {% else %}
+                                <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
+                                {% endif %}
+                                <span class="p-badge">{{ prop.action_label }}</span>
+                                <a href="{% url 'customer_toggle_favorite' prop.id %}"
+                                    class="p-fav-btn {% if prop.id in user_fav_ids %}favorited{% endif %}"
+                                    title="Save Home">
+                                    <i class="fa-solid fa-heart"></i>
+                                </a>
+                            </div>
+                            <div class="p-body recommendation-body">
+                                <div class="p-price">Rs. {{ prop.price|floatformat:0 }}</div>
+                                <h3 class="p-title">{{ prop.title }}</h3>
+                                <p class="p-location"><i class="fa-solid fa-location-dot"></i> {{ prop.location }}</p>
+                                <div class="p-specs">
+                                    <span><i class="fa-solid fa-bed"></i> {{ prop.bedrooms }} Beds</span>
+                                    <span><i class="fa-solid fa-couch"></i> {{ prop.halls }} Halls</span>
+                                    <span><i class="fa-solid fa-kitchen-set"></i> {{ prop.kitchens }} Kitchens</span>
+                                    <span><i class="fa-solid fa-vector-square"></i> {{ prop.area }} sq.ft.</span>
+                                </div>
+                                <div class="p-footer">
+                                    <div class="agent">
+                                        <div class="agent-avatar" style="width: 26px; height: 26px; font-size: 9px;">
+                                            {{ prop.agent.username|slice:":2"|upper }}
+                                        </div>
+                                        <span
+                                            style="font-size: 11px;">{{prop.agent.get_full_name|default:prop.agent.username}}</span>
+                                    </div>
+                                    <div class="property-actions">
+                                        <a href="{% url 'payment_form' prop.id %}" class="btn-buy-property">
+                                            {{prop.action_label }}</a>
+                                        <a href="{% url 'property_detail' prop.id %}"
+                                            class="btn-view-details">Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        {% empty %}
+                        <p>No recommendations available yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+            <div class="content-heading">
+                <div>
+                    <h2>Explore Verified Properties</h2>
+                    <p>Showing {{ total_results }} available properties ready for purchase or rental.</p>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="filter-bar">
+                <form method="GET" action="{% url 'customer_properties' %}"
+                    style="display: flex; flex-wrap: wrap; gap: 10px; width: 100%; align-items: center; justify-content: space-between;">
+                    <div class="filter-group">
+                        <select name="type" class="filter-select" onchange="this.form.submit()">
+                            <option value="all">All Types</option>
+                            {% for val, label, is_selected in property_type_options %}
+                            <option value="{{ val }}" {% if is_selected %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <select name="purpose" class="filter-select" onchange="this.form.submit()">
+                            <option value="all">Any Purpose</option>
+                            {% for val, label, is_selected in purpose_options %}
+                            <option value="{{ val }}" {% if is_selected %}selected{% endif %}>
+                                {% if label == "Sale" %}Buy {% else %}{{label}}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+
+                        <select name="sort" class="filter-select" onchange="this.form.submit()">
+                            {% for value, label, is_selected in sort_options %}
+                            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <input type="text" name="q" value="{{ search_query }}" placeholder="Search title, city, area..."
+                            class="filter-input" style="width: 220px;">
+                        <input type="number" name="max_price" value="{{ max_price }}" min="0" step="0.01"
+                            placeholder="Max price" class="filter-input" style="width: 150px;">
+                        <input type="number" name="bedrooms" value="{{ bedrooms }}" min="0" placeholder="Min beds"
+                            class="filter-input" style="width: 120px;">
+                        <button type="submit" class="filter-btn"><i class="fa-solid fa-magnifying-glass"></i>
+                            Search</button>
+                        {% if has_filters %}
+                        <a href="{% url 'customer_properties' %}"
+                            style="font-size: 12px; color: var(--text-color); margin-left: 5px;">Reset</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+            <!-- Properties Grid -->
+            <div class="props-grid">
+                {% for prop in properties %}
+                <div class="p-card">
+                    <div class="p-img-box">
+                        {% if prop.image %}
+                        <img src="{{ prop.image.url }}" alt="{{ prop.title }}">
+                        {% elif prop.gallery_images.all|first %}
+                        {% with gallery_image=prop.gallery_images.all|first %}
+                        <img src="{{ gallery_image.image.url }}" alt="{{ prop.title }}">
+                        {% endwith %}
+                        {% else %}
+                        <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
+                        {% endif %}
+                        <span class="p-badge">{{ prop.purpose }}</span>
+
+                        <!-- Favorite Heart Button -->
+                        <a href="{% url 'customer_toggle_favorite' prop.id %}"
+                            class="p-fav-btn {% if prop.id in user_fav_ids %}favorited{% endif %}"
+                            title="Toggle Favorite">
+                            <i class="fa-solid fa-heart"></i>
+                        </a>
+                    </div>
+
+                    <div class="p-body">
+                        <div class="p-price">Rs. {{ prop.price|floatformat:0 }}</div>
+                        <h3 class="p-title">{{ prop.title }}</h3>
+                        <p class="p-location"><i class="fa-solid fa-location-dot"></i> {{ prop.location }}</p>
+
+                        <div class="p-specs">
+                            <span><i class="fa-solid fa-bed"></i> {{ prop.bedrooms }} Beds</span>
+                            <span><i class="fa-solid fa-couch"></i> {{ prop.halls }} Halls</span>
+                            <span><i class="fa-solid fa-kitchen-set"></i> {{ prop.kitchens }} Kitchens</span>
+                            <span><i class="fa-solid fa-vector-square"></i> {{ prop.area }} sq.ft.</span>
+                        </div>
+
+                        <div class="p-footer">
+                            <div class="agent">
+                                <div class="agent-avatar" style="width: 26px; height: 26px; font-size: 9px;">
+                                    {{ prop.agent.username|slice:":2"|upper }}
+                                </div>
+                                <span style="font-size: 11px;">
+                                    {{prop.agent.get_full_name|default:prop.agent.username }}
+                                </span>
+                            </div>
+                            <div class="property-actions">
+                                <a href="{% url 'payment_form' prop.id %}" class="btn-buy-property">
+                                    {{ prop.action_label }}</a>
+                                <a href="{% url 'property_detail' prop.id %}" class="btn-view-details">Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div
+                    style="grid-column: 1 / -1; padding: 50px; text-align: center; background: #ffffff; border-radius: 10px; border: 1px solid #e8edf3;">
+                    <i class="fa-solid fa-house-chimney"
+                        style="font-size: 40px; color: #94a3b8; margin-bottom: 12px;"></i>
+                    <h3 style="font-size: 16px; color: var(--primary-color); margin-bottom: 6px;">No properties matched
+                        your filters</h3>
+                    <p style="font-size: 13px; color: var(--text-color);">Try adjusting your search criteria or reset
+                        filters.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+            <nav class="customer-pagination" aria-label="Customer property pages">
+                {% if page_obj.has_previous %}
+                <a
+                    href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_type != 'all' %}&type={{ selected_type|urlencode }}{% endif %}{% if selected_purpose != 'all' %}&purpose={{ selected_purpose|urlencode }}{% endif %}{% if selected_sort %}&sort={{ selected_sort|urlencode }}{% endif %}{% if max_price %}&max_price={{ max_price|urlencode }}{% endif %}{% if bedrooms %}&bedrooms={{ bedrooms|urlencode }}{% endif %}">«
+                    Previous</a>
+                {% endif %}
+
+                <span class="current">{{ page_obj.number }}</span>
+
+                {% if page_obj.has_next %}
+                <a
+                    href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if selected_type != 'all' %}&type={{ selected_type|urlencode }}{% endif %}{% if selected_purpose != 'all' %}&purpose={{ selected_purpose|urlencode }}{% endif %}{% if selected_sort %}&sort={{ selected_sort|urlencode }}{% endif %}{% if max_price %}&max_price={{ max_price|urlencode }}{% endif %}{% if bedrooms %}&bedrooms={{ bedrooms|urlencode }}{% endif %}">Next
+                    »</a>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </section>
+        {% include 'customer_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+<script>
+    const recommendationCarousel = document.getElementById("recommendation-carousel");
+    const recommendationPrevious = document.getElementById("recommendation-previous");
+    const recommendationNext = document.getElementById("recommendation-next");
+
+    if (recommendationCarousel && recommendationPrevious && recommendationNext) {
+        const scrollRecommendations = () => Math.max(recommendationCarousel.clientWidth * 0.8, 250);
+        recommendationPrevious.addEventListener("click", () => {
+            recommendationCarousel.scrollBy({ left: -scrollRecommendations(), behavior: "smooth" });
+        });
+        recommendationNext.addEventListener("click", () => {
+            recommendationCarousel.scrollBy({ left: scrollRecommendations(), behavior: "smooth" });
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+/* FOOTER */
+
+.footer {
+    min-height: 60px;
+
+    padding: 20px 30px;
+
+    border-top: 1px solid var(--secondary-background-color);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    color: var(--text-color);
+
+    font-size: 13px;
+}
+
+.footer div {
+    display: flex;
+
+    gap: 15px;
+}
+
+.footer a {
+    color: var(--text-color);
+}
+
+.footer a:hover {
+    color: var(--secondary-color);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 550px) {
+
+    .footer {
+        flex-direction: column;
+
+        gap: 10px;
+
+        text-align: center;
+    }
+
+}

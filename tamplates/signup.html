@@ -1,50 +1,169 @@
 {% extends 'base.html' %}
 {% load static %}
+
 {% block title %}Signup Page{% endblock %}
+
 {% block link_block %}
 <link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
 <link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
 <link rel="stylesheet" href="{% static 'css/signup_style.css' %}" />
+
 <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
     rel="stylesheet">
 {% endblock %}
+
 {% block content %}
+
 <main>
+
     <section class="signup_form_container">
+
         <div class="form_container">
+
             <div class="form_wrapper">
+
                 <div class="form_title">
-                    <h1>signup</h1>
+                    <h1>Signup</h1>
                 </div>
-                <form action="">
+
+                <form action="" method="post" id="signupForm">
+
+                    {% csrf_token %}
+
+                    <!-- Username -->
                     <div class="input_box">
+
                         <label for="uname">Username</label>
-                        <input type="text" name="user_name" id="uname">
+
+                        <input type="text" name="user_name" id="uname" placeholder="Enter username"
+                            onblur="validateUsername()">
+
+                        <span id="username_error">{% if username_error %}{{username_error}}{% endif %}</span>
+
                     </div>
+
+
+                    <!-- Gmail -->
                     <div class="input_box">
+
                         <label for="ugmail">Gmail</label>
-                        <input type="text" name="user_gmail" id="ugmail">
+
+                        <input type="email" name="user_gmail" id="ugmail" placeholder="Enter your Gmail"
+                            onblur="validateEmail()">
+
+                        <span id="email_error">{% if email_error %}{{email_error}}{% endif %}</span>
+
                     </div>
+
+
+                    <!-- Account Type -->
                     <div class="input_box">
+
+                        <label for="account_type">Account Type</label>
+
+                        <select name="account_type" id="account_type" onblur="validateAccountType()">
+
+                            <option value="" selected disabled>
+                                Select account type
+                            </option>
+
+                            <option value="customer">
+                                Customer
+                            </option>
+
+                            <option value="agent">
+                                Agent
+                            </option>
+
+                        </select>
+
+                        <span id="account_type_error">{% if account_type_error %}{{account_type_error}}{% endif%}</span>
+
+                    </div>
+
+                    <!-- Password -->
+                    <div class="input_box">
+
                         <label for="upassword">Password</label>
-                        <input type="text" name="user_password" id="upassword">
+
+                        <div class="password_box">
+
+                            <input type="password" name="user_password" id="upassword" placeholder="Enter password"
+                                onblur="validatePassword()">
+
+                            <i class="fa-solid fa-eye password_toggle" onclick="togglePassword('upassword', this)">
+                            </i>
+
+                        </div>
+
+                        <span id="password_error"></span>
+
                     </div>
+
+
+                    <!-- Confirm Password -->
                     <div class="input_box">
-                        <label for="uconfrimpassword">Confirm Password</label>
-                        <input type="text" name="user_cofrimpassword" id="uconfrimpassword">
+
+                        <label for="uconfrimpassword">
+                            Confirm Password
+                        </label>
+
+                        <div class="password_box">
+
+                            <input type="password" name="user_cofrimpassword" id="uconfrimpassword"
+                                placeholder="Confirm password" onblur="validateConfirmPassword()">
+
+                            <i class="fa-solid fa-eye password_toggle"
+                                onclick="togglePassword('uconfrimpassword', this)">
+                            </i>
+
+                        </div>
+
+                        <span id="confirm_password_error">{% if confirm_password_error%}{{confirm_password_error}}
+                            {% endif %}</span>
+
                     </div>
+
+                    <!-- Signup Button -->
                     <div class="form_btn">
-                        <input type="submit" value="Signup">
+
+                        <button type="submit">
+                            Signup
+                        </button>
+
                     </div>
-                    <p class="login_link">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+
+
+                    <!-- Login Link -->
+                    <p class="login_link">
+                        Already have an account?
+
+                        <a href="{% url 'login' %}">
+                            Login
+                        </a>
+                    </p>
+
                 </form>
+
             </div>
+
         </div>
-        <a href="#" onclick="history.back(); return false;" class="back_to_website_link"><i
-                class="fa-solid fa-angle-left"></i>
-            <span>Back to Website</span>
+
+
+        <!-- Back to Website -->
+        <a href="{% url 'index' %}" class="back_to_website_link">
+
+            <i class="fa-solid fa-angle-left"></i>
+
+            <span>
+                Back to Website
+            </span>
+
         </a>
+
     </section>
+
 </main>
+<script src="{% static 'js/validation.js' %}"></script>
 {% endblock %}

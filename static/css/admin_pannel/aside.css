@@ -1,0 +1,183 @@
+a {
+    text-decoration: none;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: var(--secondary-color);
+    color: #ffffff;
+
+    display: flex;
+    flex-direction: column;
+
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    z-index: 1000;
+
+    transition: transform 0.3s ease;
+}
+
+
+/* Logo */
+
+.logo-area {
+    height: 80px;
+    padding: 10px 22px;
+
+
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.logo-area a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+
+    background: var(--primary-color);
+
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 19px;
+}
+
+.logo-text {
+    margin-left: 11px;
+}
+
+.logo-text h2 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+
+/* Navigation */
+
+.sidebar-nav {
+    flex: 1;
+    padding: 25px 14px;
+}
+
+.menu-title {
+    font-size: 10px;
+    font-weight: 700;
+
+    color: var(--primary-color);
+
+    letter-spacing: 1px;
+
+    margin: 0 12px 10px;
+}
+
+.second-title {
+    margin-top: 30px;
+}
+
+
+.nav-link {
+    height: 45px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 13px;
+    margin-bottom: 5px;
+
+    color: var(--secondary-text-color);
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    transition: all 0.2s ease;
+}
+
+.nav-link i:first-child {
+    width: 22px;
+    margin-right: 10px;
+    font-size: 15px;
+}
+
+.nav-link:hover {
+    color: #ffffff;
+    background: var(--primary-color);
+}
+
+.nav-link.active {
+    color: #ffffff;
+    background: var(--primary-color);
+}
+
+.nav-link .arrow {
+    margin-left: auto;
+    width: auto;
+    font-size: 10px;
+}
+
+.notification-count {
+    margin-left: auto;
+
+    min-width: 22px;
+    height: 22px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 20px;
+
+    background: var(--danger-color);
+    color: white;
+
+    font-size: 10px;
+}
+
+
+/* Sidebar bottom */
+
+.sidebar-bottom {
+    padding: 15px 14px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.logout:hover {
+    background: var(--danger-color);
+    color: #cdbdbd;
+}
+
+
+/* RESPONSIVE */
+
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+}

@@ -1,0 +1,514 @@
+{% extends "../base.html" %}
+{% load static %}
+
+{% block title %}Payment Details | NivasMitra{% endblock %}
+
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+
+<style>
+    .payment-container {
+        min-height: fit-content;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+        gap: 25px;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        box-sizing: border-box;
+    }
+
+    /* Common card styles */
+    .payment-card,
+    .property-container {
+        height: fit-content;
+        width: 100%;
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 12px;
+        border: 1px solid #e8edf3;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        box-sizing: border-box;
+    }
+
+
+
+    .property-title {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .property-title img {
+        width: 100px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        flex-shrink: 0;
+    }
+
+    .title-address {
+        min-width: 0;
+    }
+
+    .title-address h1 {
+        font-size: 20px;
+        margin: 0 0 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .location {
+        display: flex;
+        gap: 6px;
+        color: #777;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .location i {
+        flex-shrink: 0;
+        margin-top: 3px;
+    }
+
+    /* Payment header */
+    .payment-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .payment-header h2 {
+        margin-bottom: 8px;
+    }
+
+    .payment-header p {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    /* Customer details */
+
+    .customer-details {
+        margin-top: 10px;
+    }
+
+    .detail-group {
+        margin-bottom: 20px;
+    }
+
+    .detail-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .detail-value {
+        width: 100%;
+        padding: 12px;
+        background: #f8f9fb;
+        border: 1px solid #e1e5eb;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 14px;
+        color: #555;
+    }
+
+    /* Property details */
+
+    .property-details p {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin: 15px 0;
+        line-height: 1.5;
+    }
+
+    .property-details p span {
+        font-weight: 600;
+    }
+
+    .tax {
+        color: #555;
+    }
+
+    .total {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+
+    /* Payment methods */
+
+    .payment-methods {
+        margin-top: 25px;
+    }
+
+    .payment-methods h3 {
+        font-size: 17px;
+        margin-bottom: 15px;
+    }
+
+    .payment-btn {
+        width: 100%;
+        height: 50px;
+        border: none;
+        border-radius: 7px;
+        margin-bottom: 12px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+
+        transition: 0.2s ease;
+    }
+
+    .payment-btn:hover {
+        transform: translateY(-1px);
+        opacity: 0.92;
+    }
+
+    /* eSewa */
+
+    .esewa-btn {
+        background: #60bb46;
+        color: #ffffff;
+    }
+
+    .esewa-logo {
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    /* Khalti */
+
+    .khalti-btn {
+        background: #5c2d91;
+        color: #ffffff;
+    }
+
+    .khalti-logo {
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    /* Cancel Button */
+
+    .cancel-btn {
+        width: 100%;
+        height: 50px;
+        border: 1px solid #d9dfe7;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #555;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+
+        transition: 0.2s ease;
+    }
+
+    .cancel-btn:hover {
+        background: #f5f6f8;
+        color: #333;
+        transform: translateY(-1px);
+    }
+
+    /* Tablet */
+
+    @media (max-width: 900px) {
+
+        .payment-container {
+            grid-template-columns: minmax(0, 1fr) minmax(280px, 350px);
+            gap: 20px;
+            padding: 30px 15px;
+        }
+
+        .payment-card,
+        .property-container {
+            padding: 25px;
+        }
+
+        .property-title img {
+            width: 85px;
+            height: 70px;
+        }
+
+        .title-address h1 {
+            font-size: 18px;
+        }
+    }
+
+
+    /* Mobile */
+
+    @media (max-width: 700px) {
+
+        .payment-container {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 25px 15px;
+        }
+
+        .payment-card,
+        .property-container {
+            padding: 22px;
+        }
+
+        .property-container {
+            order: 2;
+        }
+
+        .payment-card {
+            order: 1;
+        }
+
+        .payment-header {
+            margin-bottom: 22px;
+        }
+
+        .payment-header h2 {
+            font-size: 22px;
+        }
+
+        .payment-header p {
+            font-size: 13px;
+        }
+    }
+
+
+    /* Small Mobile */
+
+    @media (max-width: 450px) {
+
+        .payment-container {
+            padding: 20px 10px;
+        }
+
+        .payment-card,
+        .property-container {
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .property-title {
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: flex-start;
+        }
+
+        .property-title img {
+            width: 75px;
+            height: 65px;
+        }
+
+        .title-address h1 {
+            font-size: 16px;
+            line-height: 1.3;
+        }
+
+        .location {
+            font-size: 12px;
+        }
+
+        .detail-group {
+            margin-bottom: 15px;
+        }
+
+        .detail-value {
+            padding: 11px;
+            font-size: 14px;
+        }
+
+        .property-details p {
+            font-size: 14px;
+            gap: 10px;
+        }
+
+        .total {
+            font-size: 16px;
+        }
+
+        .payment-methods h3 {
+            font-size: 16px;
+        }
+
+        .payment-btn {
+            height: 47px;
+            font-size: 14px;
+        }
+    }
+
+
+    /* Very Small Screens */
+
+    @media (max-width: 350px) {
+
+        .property-title {
+            flex-direction: column;
+        }
+
+        .property-title img {
+            width: 100%;
+            height: 150px;
+        }
+
+        .title-address {
+            width: 100%;
+        }
+
+        .property-details p {
+            flex-direction: column;
+            gap: 3px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="payment-container">
+
+    <!-- Customer Details -->
+
+    <div class="payment-card">
+
+        <div class="payment-header">
+            <h2>Payment Details</h2>
+            <p>Review your details before proceeding with the payment.</p>
+        </div>
+
+        <div class="customer-details">
+
+            <div class="detail-group">
+                <label>Full Name</label>
+                <div class="detail-value">
+                    {{ full_name }}
+                </div>
+            </div>
+
+            <div class="detail-group">
+                <label>Email Address</label>
+                <div class="detail-value">
+                    {{ email }}
+                </div>
+            </div>
+
+            <div class="detail-group">
+                <label>Phone Number</label>
+                <div class="detail-value">
+                    {{ phone_number }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Property Summary -->
+
+    <div class="property-container">
+
+        <div class="property-title">
+
+            {% if property.image %}
+            <img src="{{ property.image.url }}" alt="{{ property.title }}">
+            {% endif %}
+
+            <div class="title-address">
+
+                <h1>{{ property.title }}</h1>
+
+                <div class="location">
+                    <i class="fa-solid fa-location-dot"></i>
+
+                    <span>
+                        {{ property.location }}
+
+                        {% if property.address %}
+                        , {{ property.address }}
+                        {% endif %}
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Property Details -->
+
+        <div class="property-details">
+
+            <p>
+                <span>Purpose:</span>
+                {{ property.action_label }}
+            </p>
+            <p>
+                <span>Property Type:</span>
+                {{ property.property_type }}
+            </p>
+            <hr>
+
+            <p>
+                <span>Property Price:</span>
+                Rs. {{ property.price|floatformat:0 }}
+            </p>
+
+
+        </div>
+
+
+        <!-- Payment Methods -->
+
+        <div class="payment-methods">
+
+            <h3>Choose Payment Method</h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" name="payment_method" value="esewa" class="payment-btn esewa-btn">
+
+                    <span class="esewa-logo">eS</span>
+                    <span>Pay with eSewa</span>
+
+                </button>
+
+
+                <button type="submit" name="payment_method" value="khalti" class="payment-btn khalti-btn">
+
+                    <span class="khalti-logo">K</span>
+                    <span>Pay with Khalti</span>
+
+                </button>
+                <a href="javascript:history.back();" class="cancel-btn">
+                    Cancel
+                </a>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

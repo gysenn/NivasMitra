@@ -1,0 +1,626 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Admin Dashboard{%endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+{% endblock %}
+{% block content %}
+
+
+<div class="dashboard-container">
+
+    {% include 'admin_pannel/aside.html' %}
+
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+
+        {% include 'admin_pannel/header.html' %}
+
+
+        <!-- CONTENT -->
+        <section class="dashboard-content">
+
+            <!-- Page Heading -->
+            <div class="content-heading">
+
+                <div>
+                    <h2>Overview</h2>
+                    <p>Here's what's happening with your properties today.</p>
+                </div>
+
+                <a href="{% url 'admin_properties' %}" class="add-property-btn">
+                    <i class="fa-solid fa-building"></i>
+                    Manage Properties
+                </a>
+
+            </div>
+
+
+            <!-- STAT CARDS -->
+            <div class="stats-grid">
+
+                <!-- Total Properties -->
+                <div class="stat-card">
+
+                    <div class="stat-card-top">
+
+                        <div>
+                            <p>Total Properties</p>
+                            <h3 class="counter" data-target="{{ total_properties }}">0</h3>
+                        </div>
+
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-bottom">
+                        <span class="positive">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            Active
+                        </span>
+
+                        <span>in system</span>
+                    </div>
+
+                </div>
+
+
+                <!-- Available -->
+                <div class="stat-card">
+
+                    <div class="stat-card-top">
+
+                        <div>
+                            <p>Available Properties</p>
+                            <h3 class="counter" data-target="{{ available_properties }}">0</h3>
+                        </div>
+
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-house-circle-check"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-bottom">
+                        <span class="positive">
+                            <i class="fa-solid fa-check"></i>
+                            Approved
+                        </span>
+
+                        <span>for buyers</span>
+                    </div>
+
+                </div>
+
+
+                <!-- Customers -->
+                <div class="stat-card">
+
+                    <div class="stat-card-top">
+
+                        <div>
+                            <p>Total Customers</p>
+                            <h3 class="counter" data-target="{{ total_customers }}">0</h3>
+                        </div>
+
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-bottom">
+                        <span class="positive">
+                            <i class="fa-solid fa-user"></i>
+                            Registered
+                        </span>
+
+                        <span>customers</span>
+                    </div>
+
+                </div>
+
+
+                <!-- Revenue -->
+                <div class="stat-card">
+
+                    <div class="stat-card-top">
+
+                        <div>
+                            <p>Total Revenue</p>
+                            <h3>Rs. {{ total_revenue|floatformat:0 }}</h3>
+                        </div>
+
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="stat-bottom">
+                        <span class="positive">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            Closed deals
+                        </span>
+
+                        <span>total value</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHART + PROPERTY STATUS -->
+            <div class="dashboard-grid">
+
+
+                <!-- Revenue Chart -->
+                <div class="dashboard-card chart-card chart-panel">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Property Overview</h3>
+                            <p>Property sales and rentals overview</p>
+                        </div>
+
+                        <form method="get" class="chart-date-filter" data-chart-filter="monthly">
+                            <label>From <input type="date" name="monthly_from" value="{{ chart_dates.monthly.from }}"></label>
+                            <label>To <input type="date" name="monthly_to" value="{{ chart_dates.monthly.to }}"></label>
+                            <button type="submit">Apply</button>
+                        </form>
+
+                    </div>
+
+
+                    <div class="chart">
+
+                        <div class="chart-y-axis">
+                            <span>100</span>
+                            <span>80</span>
+                            <span>60</span>
+                            <span>40</span>
+                            <span>20</span>
+                            <span>0</span>
+                        </div>
+
+                        <div class="chart-area">
+
+                            <div class="grid-line line-1"></div>
+                            <div class="grid-line line-2"></div>
+                            <div class="grid-line line-3"></div>
+                            <div class="grid-line line-4"></div>
+                            <div class="grid-line line-5"></div>
+
+                            {% for month in monthly_properties %}
+                            <div class="bar-group">
+                            <div class="bar sale" style="height: {{ month.sale_percent }}%;" title="{{ month.sale_count }} sales"></div>
+                            <div class="bar rent" style="height: {{ month.rent_percent }}%;" title="{{ month.rent_count }} rentals"></div>
+                                <span>{{ month.label }}</span>
+                            </div>
+                            {% empty %}
+                            <p>No property data available.</p>
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="chart-legend">
+
+                        <span>
+                            <i class="legend-dot sale-dot"></i>
+                            Sales
+                        </span>
+
+                        <span>
+                            <i class="legend-dot rent-dot"></i>
+                            Rentals
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Property Status -->
+                <div class="dashboard-card chart-panel">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Property Status</h3>
+                            <p>Property distribution for selected dates</p>
+                        </div>
+
+                        <form method="get" class="chart-date-filter" data-chart-filter="status">
+                            <label>From <input type="date" name="status_from" value="{{ chart_dates.status.from }}"></label>
+                            <label>To <input type="date" name="status_to" value="{{ chart_dates.status.to }}"></label>
+                            <button type="submit">Apply</button>
+                        </form>
+
+                    </div>
+
+
+                    <div class="status-content">
+
+                        <div class="donut-chart" style="background: {{ status_chart_style }};">
+
+                            <div class="donut-center">
+                                <strong>{{ status_chart_total }}</strong>
+                                <span>Total</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="status-list">
+
+                            {% for item in status_chart %}
+                            <div class="status-item">
+                                <span><i class="legend-dot" style="background: {{ item.color }};"></i>{{ item.label }}</span>
+                                <strong>{{ item.value }}</strong>
+                            </div>
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytics-card chart-panel">
+                    <div class="card-header">
+                        <div>
+                            <h3>Listing Purpose</h3>
+                            <p>Pie chart of sale and rental listings</p>
+                        </div>
+                        <form method="get" class="chart-date-filter" data-chart-filter="purpose">
+                            <label>From <input type="date" name="purpose_from" value="{{ chart_dates.purpose.from }}"></label>
+                            <label>To <input type="date" name="purpose_to" value="{{ chart_dates.purpose.to }}"></label>
+                            <button type="submit">Apply</button>
+                        </form>
+                    </div>
+                    <div class="pie-chart" style="background: {{ purpose_chart_style }};"
+                        role="img" aria-label="Listing purpose distribution">
+                        <span>{{ purpose_chart_total }} listings</span>
+                    </div>
+                    <div class="analytics-legend">
+                        {% for item in purpose_chart %}
+                        <span><i class="legend-dot" style="background: {{ item.color }};"></i>{{ item.label }} <strong>{{ item.value }}</strong></span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="analytics-card chart-panel">
+                    <div class="card-header">
+                        <div>
+                            <h3>Properties by Type</h3>
+                            <p>Property-type distribution</p>
+                        </div>
+                        <form method="get" class="chart-date-filter" data-chart-filter="property_type">
+                            <label>From <input type="date" name="property_type_from" value="{{ chart_dates.property_type.from }}"></label>
+                            <label>To <input type="date" name="property_type_to" value="{{ chart_dates.property_type.to }}"></label>
+                            <button type="submit">Apply</button>
+                        </form>
+                    </div>
+                    <div class="pie-chart" style="background: {{ property_type_chart_style }};"
+                        role="img" aria-label="Property type distribution">
+                        <span>{{ property_type_total }} listings</span>
+                    </div>
+                    <div class="analytics-legend">
+                        {% for item in property_type_chart %}
+                        <span><i class="legend-dot" style="background: {{ item.color }};"></i>{{ item.label }} <strong>{{ item.value }}</strong></span>
+                        {% empty %}
+                        <span>No property data for this date range.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="analytics-card chart-panel">
+                    <div class="card-header">
+                        <div>
+                            <h3>Listings by Status</h3>
+                            <p>Property count per listing status</p>
+                        </div>
+                        <form method="get" class="chart-date-filter" data-chart-filter="status_count">
+                            <label>From <input type="date" name="status_count_from" value="{{ chart_dates.status_count.from }}"></label>
+                            <label>To <input type="date" name="status_count_to" value="{{ chart_dates.status_count.to }}"></label>
+                            <button type="submit">Apply</button>
+                        </form>
+                    </div>
+                    <div class="status-bar-chart">
+                        {% for item in status_count_chart %}
+                        <div class="status-bar-row">
+                            <span>{{ item.label }}</span>
+                            <div class="status-bar-track">
+                                <div style="width: {{ item.percent }}%; background: {{ item.color }};"></div>
+                            </div>
+                            <strong>{{ item.value }}</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="analytics-card chart-panel inquiry-chart-panel">
+                    <div class="card-header">
+                        <div>
+                            <h3>Inquiry Trend</h3>
+                            <p>Monthly customer inquiries</p>
+                        </div>
+                        <form method="get" class="chart-date-filter" data-chart-filter="inquiries">
+                            <label>From <input type="date" name="inquiries_from" value="{{ chart_dates.inquiries.from }}"></label>
+                            <label>To <input type="date" name="inquiries_to" value="{{ chart_dates.inquiries.to }}"></label>
+                            <button type="submit">Apply</button>
+                        </form>
+                    </div>
+                    {% if inquiry_chart %}
+                    <svg class="inquiry-line-chart" viewBox="0 0 600 210" role="img" aria-label="Monthly inquiry trend">
+                        <line x1="30" y1="170" x2="570" y2="170" class="line-chart-axis"></line>
+                        <line x1="30" y1="100" x2="570" y2="100" class="line-chart-grid"></line>
+                        <line x1="30" y1="30" x2="570" y2="30" class="line-chart-grid"></line>
+                        <polyline points="{{ inquiry_chart_points }}" class="inquiry-line"></polyline>
+                        {% for point in inquiry_chart %}
+                        <circle cx="{{ point.x }}" cy="{{ point.y }}" r="4" class="inquiry-point">
+                            <title>{{ point.label }}: {{ point.value }} inquiries</title>
+                        </circle>
+                        <text x="{{ point.x }}" y="195" text-anchor="middle" class="line-chart-label">{{ point.label }}</text>
+                        {% endfor %}
+                    </svg>
+                    {% else %}
+                    <p class="chart-empty">No inquiry data for this date range.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+
+            <!-- RECENT PROPERTIES -->
+            <div class="dashboard-card properties-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Recent Properties</h3>
+                        <p>Recently added properties</p>
+                    </div>
+
+                    <a href="{% url 'admin_properties' %}" class="view-all">
+                        View All
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+
+                </div>
+
+
+                <div class="table-wrapper">
+
+                    <table class="property-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Property</th>
+                                <th>Location</th>
+                                <th>Type</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Agent</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="propertyTableBody">
+
+                            {% for prop in recent_properties %}
+                            <tr>
+
+                                <td>
+                                    <div class="property-info">
+
+                                        <div class="property-image">
+                                            {% if prop.image %}
+                                            <img src="{{ prop.image.url }}" alt="{{ prop.title }}"
+                                                style="width: 100%; height: 100%; object-fit: cover; border-radius: 7px;">
+                                            {% else %}
+                                            <i class="fa-solid fa-house"></i>
+                                            {% endif %}
+                                        </div>
+
+                                        <div>
+                                            <strong>{{ prop.title }}</strong>
+                                            <span>{{ prop.property_code }}</span>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    {{ prop.location }}
+                                </td>
+
+                                <td>{{ prop.property_type }}</td>
+
+                                <td>Rs. {{ prop.price|floatformat:0 }}</td>
+
+                                <td>
+                                    <span class="status-badge {{ prop.status }}-badge">
+                                        {{ prop.status|capfirst }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="agent">
+                                        <div class="agent-avatar">{{ prop.agent.username|slice:":2"|upper }}</div>
+                                        <span>{{prop.agent.get_full_name|default:prop.agent.username }}</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <a href="{% url 'admin_property_detail' prop.id %}" class="action-btn"
+                                        title="View Property"
+                                        style="display: inline-flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                </td>
+
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 20px;">No properties registered yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOTTOM GRID -->
+            <div class="bottom-grid">
+
+
+                <!-- Recent Inquiries -->
+                <div class="dashboard-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Recent Inquiries</h3>
+                            <p>Latest customer inquiries</p>
+                        </div>
+
+                        <a href="{% url 'admin_inquiries' %}" class="view-all">
+                            View All
+                        </a>
+
+                    </div>
+
+
+                    <div class="inquiry-list">
+
+                        {% for inq in recent_inquiries %}
+                        <div class="inquiry-item">
+
+                            <div class="customer-avatar">{{ inq.name|slice:":2"|upper }}</div>
+
+                            <div class="inquiry-info">
+                                <strong>{{ inq.name }}</strong>
+                                <span>Interested in {{ inq.property.title }}</span>
+                                <small>{{ inq.created_at|timesince }} ago</small>
+                            </div>
+
+                            <a href="{% url 'admin_inquiries' %}" class="small-action"
+                                style="display: flex; align-items: center; justify-content: center;">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+
+                        </div>
+                        {% empty %}
+                        <p style="padding: 15px; font-size: 12px; color: var(--secondary-text-color);">No customer
+                            inquiries yet.</p>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Quick Actions -->
+                <div class="dashboard-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <p>Frequently used actions</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="quick-actions">
+
+                        <a href="{% url 'admin_properties' %}" class="quick-action"
+                            style="display: flex; align-items: center; width: 100%; border: none; background: transparent; text-align: left;">
+                            <div class="quick-icon blue">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+
+                            <div>
+                                <strong>Manage Properties</strong>
+                                <span>Review, approve & manage</span>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+
+
+                        <a href="{% url 'admin_add_agent' %}" class="quick-action"
+                            style="display: flex; align-items: center; width: 100%; border: none; background: transparent; text-align: left;">
+                            <div class="quick-icon green">
+                                <i class="fa-solid fa-user-plus"></i>
+                            </div>
+
+                            <div>
+                                <strong>Add Agent</strong>
+                                <span>Register new agent</span>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+
+
+                        <a href="{% url 'admin_inquiries' %}" class="quick-action"
+                            style="display: flex; align-items: center; width: 100%; border: none; background: transparent; text-align: left;">
+                            <div class="quick-icon purple">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+
+                            <div>
+                                <strong>View Inquiries</strong>
+                                <span>Check customer messages</span>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% include 'admin_pannel/footer.html' %}
+
+
+    </main>
+
+</div>
+
+
+<!-- Dashboard JavaScript -->
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+
+{% endblock %}

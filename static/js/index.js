@@ -1,5 +1,19 @@
 const toTop = document.querySelector(".to_top");
 
+const listingCarousel = document.getElementById("toplisting-carousel");
+const previousListing = document.querySelector(".carousel_arrow_left");
+const nextListing = document.querySelector(".carousel_arrow_right");
+
+if (listingCarousel && previousListing && nextListing) {
+    const scrollAmount = () => Math.max(listingCarousel.clientWidth * 0.8, 280);
+    previousListing.addEventListener("click", () => {
+        listingCarousel.scrollBy({ left: -scrollAmount(), behavior: "smooth" });
+    });
+    nextListing.addEventListener("click", () => {
+        listingCarousel.scrollBy({ left: scrollAmount(), behavior: "smooth" });
+    });
+}
+
 let lastScroll = window.scrollY;
 
 window.addEventListener("scroll", () => {

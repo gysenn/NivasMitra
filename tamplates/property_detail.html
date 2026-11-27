@@ -1,0 +1,692 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ property.title }} | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/index_style.css' %}" />
+<style>
+  .detail-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+
+  .detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 25px;
+    gap: 20px;
+  }
+
+  .detail-header h1 {
+    font-size: 28px;
+    color: var(--secondary-color);
+    margin-bottom: 8px;
+  }
+
+  .detail-header .location {
+    color: var(--secondary-text-color);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .detail-header .price {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--primary-color);
+    text-align: right;
+  }
+
+  .detail-header .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #ecfdf5;
+    color: var(--primary-color);
+    margin-top: 5px;
+  }
+
+  .detail-main {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+  }
+
+  .detail-image-box {
+    width: 100%;
+    height: 440px;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 25px;
+    background: #e2e8f0;
+    position: relative;
+  }
+
+  .property-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+
+  .property-slide.active {
+    display: block;
+  }
+
+  .property-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .carousel-control {
+    position: absolute;
+    top: 50%;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .carousel-control:hover {
+    background: rgba(0, 0, 0, 0.75);
+  }
+
+  .carousel-control.previous {
+    left: 15px;
+  }
+
+  .carousel-control.next {
+    right: 15px;
+  }
+
+  .carousel-counter {
+    position: absolute;
+    right: 15px;
+    bottom: 15px;
+    padding: 5px 9px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #ffffff;
+    font-size: 12px;
+  }
+
+  .property-thumbnails {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .property-thumbnail {
+    width: 76px;
+    height: 58px;
+    flex: 0 0 auto;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 7px;
+    background: #e2e8f0;
+    cursor: pointer;
+  }
+
+  .property-thumbnail.active {
+    border-color: var(--primary-color);
+  }
+
+  .property-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .spec-item {
+    text-align: center;
+  }
+
+  .spec-item i {
+    font-size: 20px;
+    color: var(--primary-color);
+    margin-bottom: 6px;
+  }
+
+  .spec-item .spec-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--secondary-color);
+  }
+
+  .spec-item .spec-lbl {
+    font-size: 12px;
+    color: var(--secondary-text-color);
+  }
+
+  .description-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 30px;
+  }
+
+  .description-card h3 {
+    color: var(--secondary-color);
+    margin-bottom: 15px;
+    font-size: 18px;
+  }
+
+  .description-card p {
+    color: #4b5563;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+
+  .sidebar-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 25px;
+  }
+
+  .sidebar-card h3 {
+    color: var(--secondary-color);
+    margin-bottom: 15px;
+    font-size: 18px;
+  }
+
+  .agent-info-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .agent-avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--secondary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .inquiry-form-group {
+    margin-bottom: 15px;
+  }
+
+  .inquiry-form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--secondary-color);
+    margin-bottom: 5px;
+  }
+
+  .inquiry-form-group input,
+  .inquiry-form-group textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+  }
+
+  .inquiry-form-group input:focus,
+  .inquiry-form-group textarea:focus {
+    border-color: var(--primary-color);
+  }
+
+  .inquiry-btn {
+    width: 100%;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .inquiry-btn:hover {
+    background: #467e2b;
+  }
+
+  .fav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    margin-top: 10px;
+  }
+
+  .fav-btn:hover {
+    background: #f0fdf4;
+  }
+
+  @media (max-width: 850px) {
+    .detail-main {
+      grid-template-columns: 1fr;
+    }
+
+    .specs-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<header>
+  <div class="logo_img">
+    {% if request.user.is_authenticated %}
+    <a href="{% url 'customer_home' %}">
+      <img src="{% static 'image/logo/logo.jpeg' %}" alt="Logo of the website" />
+    </a>
+    {% else %}
+    <a href="{% url 'index' %}">
+      <img src="{% static 'image/logo/logo.jpeg' %}" alt="Logo of the website" />
+    </a>
+    {% endif %}
+  </div>
+  <nav>
+    <ul>
+      {% if request.user.is_authenticated %}
+      <li><a href="{% url 'customer_home' %}">Home</a></li>
+      <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+      <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+      <li><a href="{% url 'services' %}">Services</a></li>
+      <li><a href="{% url 'about' %}">About Us</a></li>
+      <li><a href="{% url 'customer_properties' %}">Explore Properties</a></li>
+      <li><a href="{% url 'customer_dashboard' %}">Dashboard</a></li>
+      <li><a href="#contact-section">Contact</a></li>
+      {% else %}
+      <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+      <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+      <li><a href="{% url 'services' %}">Services</a></li>
+      <li><a href="{% url 'about' %}">About Us</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  <div class="login_Signup_link">
+    {% if request.user.is_authenticated %}
+    {% if request.user.is_staff or request.user.is_superuser or request.user.profile.account_type == 'admin' %}
+    <a href="{% url 'admin_dashboard' %}" class="login_link">Dashboard</a>
+    {% elif request.user.profile.account_type == 'agent' %}
+    <a href="{% url 'agent_dashboard' %}" class="login_link">Dashboard</a>
+    {% else %}
+    <a href="{% url 'customer_dashboard' %}" class="login_link">Dashboard</a>
+    {% endif %}
+    <a href="{% url 'logout' %}" class="signup_link" style="background-color: var(--danger-color);">Logout</a>
+    {% else %}
+    <a href="{% url 'login' %}" class="login_link">Login</a>
+    <a href="{% url 'signup' %}" class="signup_link">Sign up</a>
+    {% endif %}
+  </div>
+</header>
+
+<main>
+  <div class="detail-container">
+    <div class="detail-header">
+      <div>
+        <h1>{{ property.title }}</h1>
+        <div class="location">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>{{ property.location }}{% if property.address %}, {{ property.address }}{% endif %}</span>
+        </div>
+      </div>
+      <div>
+        <div class="price">Rs. {{ property.price|floatformat:0 }}</div>
+        <div class="badge">{{ property.status|capfirst }} &bull; For {{ property.purpose }}</div>
+      </div>
+    </div>
+
+    <div class="detail-main">
+      <div class="detail-left">
+        <div class="detail-image-box">
+          {% if property.image %}
+          <div class="property-slide active">
+            <img src="{{ property.image.url }}" alt="{{ property.title }}">
+          </div>
+          {% for gallery_image in property.gallery_images.all %}
+          <div class="property-slide">
+            <img src="{{ gallery_image.image.url }}" alt="{{ property.title }} gallery image">
+          </div>
+          {% endfor %}
+          {% else %}
+          <div class="property-slide active">
+            <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property Image">
+          </div>
+          {% for gallery_image in property.gallery_images.all %}
+          <div class="property-slide">
+            <img src="{{ gallery_image.image.url }}" alt="{{ property.title }} gallery image">
+          </div>
+          {% endfor %}
+          {% endif %}
+          {% if property.image or property.gallery_images.all %}
+          <button type="button" class="carousel-control previous" aria-label="Previous property image">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" class="carousel-control next" aria-label="Next property image">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <span class="carousel-counter" aria-live="polite">1 / {{ property.gallery_images.count|add:1 }}</span>
+          {% endif %}
+        </div>
+        {% if property.image or property.gallery_images.all %}
+        <div class="property-thumbnails" aria-label="Property image thumbnails">
+          {% if property.image %}
+          <button type="button" class="property-thumbnail active" aria-label="Show main property image">
+            <img src="{{ property.image.url }}" alt="{{ property.title }} thumbnail">
+          </button>
+          {% endif %}
+          {% for gallery_image in property.gallery_images.all %}
+          <button type="button" class="property-thumbnail"
+            aria-label="Show property gallery image {{ forloop.counter }}">
+            <img src="{{ gallery_image.image.url }}" alt="{{ property.title }} thumbnail">
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="specs-grid">
+          <div class="spec-item">
+            <i class="fa-solid fa-bed"></i>
+            <div class="spec-val">{{ property.bedrooms }}</div>
+            <div class="spec-lbl">Bedrooms</div>
+          </div>
+          <div class="spec-item">
+            <i class="fa-solid fa-couch"></i>
+            <div class="spec-val">{{ property.halls }}</div>
+            <div class="spec-lbl">Halls</div>
+          </div>
+          <div class="spec-item">
+            <i class="fa-solid fa-kitchen-set"></i>
+            <div class="spec-val">{{ property.kitchens }}</div>
+            <div class="spec-lbl">Kitchens</div>
+          </div>
+          <div class="spec-item">
+            <i class="fa-solid fa-chart-area"></i>
+            <div class="spec-val">{{ property.area }} sq ft</div>
+            <div class="spec-lbl">Property Area</div>
+          </div>
+          <div class="spec-item">
+            <i class="fa-solid fa-building"></i>
+            <div class="spec-val">{{ property.property_type }}</div>
+            <div class="spec-lbl">Property Type</div>
+          </div>
+        </div>
+
+        <div class="description-card">
+          <h3>Property Description</h3>
+          <p>{{ property.description|linebreaksbr|default:"No description provided for this property." }}</p>
+        </div>
+      </div>
+
+      <div class="detail-right">
+        <div class="sidebar-card">
+          <h3>Listed By Agent</h3>
+          <div class="agent-info-box">
+            <div class="agent-avatar-circle">
+              {{ property.agent.username|slice:":2"|upper }}
+            </div>
+            <div>
+              <strong>{{ property.agent.get_full_name|default:property.agent.username }}</strong>
+              <div style="font-size: 12px; color: var(--secondary-text-color);">Verified Real Estate Agent</div>
+              <div style="font-size: 12px; color: var(--secondary-text-color);">
+                <i class="fa-solid fa-envelope"></i> <span>{{ property.agent.email }}</span>
+              </div>
+            </div>
+          </div>
+
+          {% if request.user.is_authenticated and request.user.profile.account_type == 'customer' %}
+          <form action="{% url 'customer_toggle_favorite' property.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="fav-btn">
+              <i class="{% if is_favorited %}fa-solid fa-heart{% else %}fa-regular fa-heart{% endif %}"
+                style="color: var(--danger-color);"></i>
+              <span>{% if is_favorited %}Saved to Favorites{% else %}Save to Favorites{% endif %}</span>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+
+        <div class="sidebar-card">
+          <h3>Inquire About Property</h3>
+          {% if not request.user.is_authenticated %}
+          <p style="color: var(--text-color); font-size: 13px; margin-bottom: 15px;">Please log in to
+            {{property.action_label|lower }} this property
+            or send an inquiry.</p>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="inquiry-btn"
+            style="display: block; text-align: center; text-decoration: none;">Login to Continue</a>
+          {% elif request.user.profile.account_type == 'customer' %}
+          <a href="{% url 'payment_form' property.id %}" class="inquiry-btn"
+            style="display: block; text-align: center; text-decoration: none; margin-bottom: 12px;">
+            <span>{{ property.action_label }} This Property</span>
+          </a>
+          {% if success %}
+          <div style="color: var(--primary-color); font-weight: 600; margin-bottom: 15px; font-size: 13px;">
+            {{ success }}
+          </div>
+          {% endif %}
+          {% if error %}
+          <div style="color: var(--danger-color); font-weight: 600; margin-bottom: 15px; font-size: 13px;">
+            {{ error }}
+          </div>
+          {% endif %}
+
+          <form action="" method="post" id="detailInquiryForm">
+            {% csrf_token %}
+            <div class="inquiry-form-group">
+              <label for="inq_name">Your Name</label>
+              <input type="text" id="inq_name" name="name"
+                value="{{ request.user.get_full_name|default:request.user.username }}" required
+                onblur="validateInqName(this)">
+              <span id="inq_name_err" style="color: var(--danger-color); font-size: 11px;"></span>
+            </div>
+            <div class="inquiry-form-group">
+              <label for="inq_email">Your Email</label>
+              <input type="email" id="inq_email" name="email" value="{{ request.user.email }}" required
+                onblur="validateInqEmail(this)">
+              <span id="inq_email_err" style="color: var(--danger-color); font-size: 11px;"></span>
+            </div>
+            <div class="inquiry-form-group">
+              <label for="inq_phone">Your Phone</label>
+              <input type="tel" id="inq_phone" name="phone" value="{{ request.user.profile.phone_number }}"
+                placeholder="+977 98XXXXXXXX" onblur="validateInqPhone(this)">
+              <span id="inq_phone_err" style="color: var(--danger-color); font-size: 11px;"></span>
+            </div>
+            <div class="inquiry-form-group">
+              <label for="inq_message">Message</label>
+              <textarea id="inq_message" name="message" rows="4" placeholder="I am interested in this property..."
+                onblur="validateInqMsg(this)"></textarea>
+              <span id="inq_message_err" style="color: var(--danger-color); font-size: 11px;"></span>
+            </div>
+            <button type="submit" class="inquiry-btn">Send Inquiry</button>
+          </form>
+          {% else %}
+          <p style="color: var(--text-color); font-size: 13px;">Only customer accounts can send property inquiries.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="main_footer">
+    <a href="{% url 'index' %}" class="website_logo">
+      <img src="{% static 'image/logo/logo.jpeg' %}" alt="Logo of the website" />
+    </a>
+    <div class="footer_menu">
+      <div class="quick_link">
+        <h3>Quick Link</h3>
+        <ul>
+          <li><a href="{% url 'index' %}#top-listings">Top Listings</a></li>
+          <li><a href="{% url 'index' %}#featured-listings">Featured Listings</a></li>
+          <li><a href="{% url 'index' %}#about-section">About Us</a></li>
+          {% if request.user.is_authenticated %}
+          <li><a href="{% url 'logout' %}">Logout</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="contact_us">
+        <h3>Contact Us</h3>
+        <ul>
+          <li><i class="fa-solid fa-location-dot"></i>Rapti-4, Chitwan, Bhandara</li>
+          <li><i class="fa-solid fa-phone"></i>9842605730</li>
+          <li><i class="fa-solid fa-envelope"></i>ghanashyamshrestha340283@Gmail.com</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <hr>
+  <div class="end_footer">
+    <h4>&copy; 2026 NivasMitra. Trusted Property Solutions for Modern Living.</h4>
+  </div>
+</footer>
+
+<script>
+  function validateInqName(input) {
+    const err = document.getElementById("inq_name_err");
+    const name = input.value.trim();
+
+    if (name === "") {
+      err.textContent = "Name is required.";
+      return false;
+    }
+
+    if (!/^[A-Za-z ]+$/.test(name)) {
+      err.textContent = "Name can contain only letters and spaces.";
+      return false;
+    }
+
+    err.textContent = "";
+    return true;
+  }
+  function validateInqEmail(input) {
+    const err = document.getElementById("inq_email_err");
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!input.value.trim() || !re.test(input.value.trim())) {
+      err.textContent = "Valid email is required.";
+      return false;
+    }
+    err.textContent = "";
+    return true;
+  }
+  function validateInqPhone(input) {
+    const err = document.getElementById("inq_phone_err");
+    const phone = input.value.trim();
+    if (phone == "") {
+      err.textContent = "Please enter phone number.";
+      return false;
+    }
+    if (phone && !/^(97|98)\d{8}$/.test(phone)) {
+      err.textContent = "Please enter a valid 10-digit phone number.";
+      return false;
+    }
+
+    err.textContent = "";
+    return true;
+  }
+  function validateInqMsg(input) {
+    const err = document.getElementById("inq_message_err");
+    if (!input.value.trim()) {
+      err.textContent = "Message is required.";
+      return false;
+    }
+    err.textContent = "";
+    return true;
+  }
+  const inqForm = document.getElementById("detailInquiryForm");
+  if (inqForm) {
+    inqForm.addEventListener("submit", function (e) {
+      const n = validateInqName(document.getElementById("inq_name"));
+      const em = validateInqEmail(document.getElementById("inq_email"));
+      const m = validateInqMsg(document.getElementById("inq_message"));
+      const p = validateInqMsg(document.getElementById("inq_phone_err"));
+      if (!n || !em || !m || !p) {
+        e.preventDefault();
+      }
+    });
+  }
+
+  const slides = Array.from(document.querySelectorAll(".property-slide"));
+  const thumbnails = Array.from(document.querySelectorAll(".property-thumbnail"));
+  const previousButton = document.querySelector(".carousel-control.previous");
+  const nextButton = document.querySelector(".carousel-control.next");
+  const carouselCounter = document.querySelector(".carousel-counter");
+  let activeSlide = 0;
+
+  function showSlide(index) {
+    if (!slides.length) return;
+    activeSlide = (index + slides.length) % slides.length;
+    slides.forEach((slide, slideIndex) => {
+      slide.classList.toggle("active", slideIndex === activeSlide);
+    });
+    thumbnails.forEach((thumbnail, thumbnailIndex) => {
+      thumbnail.classList.toggle("active", thumbnailIndex === activeSlide);
+    });
+    if (carouselCounter) {
+      carouselCounter.textContent = `${activeSlide + 1} / ${slides.length}`;
+    }
+  }
+
+  if (slides.length > 1) {
+    previousButton.addEventListener("click", () => showSlide(activeSlide - 1));
+    nextButton.addEventListener("click", () => showSlide(activeSlide + 1));
+    thumbnails.forEach((thumbnail, thumbnailIndex) => {
+      thumbnail.addEventListener("click", () => showSlide(thumbnailIndex));
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") showSlide(activeSlide - 1);
+      if (event.key === "ArrowRight") showSlide(activeSlide + 1);
+    });
+  } else {
+    if (previousButton) previousButton.style.display = "none";
+    if (nextButton) nextButton.style.display = "none";
+    if (carouselCounter) carouselCounter.style.display = "none";
+  }
+</script>
+{% endblock %}

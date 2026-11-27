@@ -1,0 +1,358 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Inquiries Management | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/dashboard_style.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+<style>
+    .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        background: #ffffff;
+        padding: 16px 20px;
+        border-radius: 10px;
+        border: 1px solid #e8edf3;
+        margin-bottom: 22px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .filter-tab {
+        padding: 7px 14px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-color);
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .filter-tab.active,
+    .filter-tab:hover {
+        background: var(--secondary-color);
+        color: #ffffff;
+        border-color: var(--secondary-color);
+    }
+
+    .filter-input {
+        padding: 8px 14px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        font-size: 12px;
+        outline: none;
+        width: 250px;
+    }
+
+    .replied-badge {
+        background: #eff6ff;
+        color: var(--secondary-color);
+    }
+
+    .closed-badge {
+        background: #f1f5f9;
+        color: var(--text-color);
+    }
+
+    .btn-status-action {
+        padding: 5px 9px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        margin-right: 4px;
+    }
+
+    .delete-date-form {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: flex-end;
+        margin-top: 10px;
+    }
+
+    .delete-date-form label {
+        color: var(--text-color);
+        font-size: 12px;
+    }
+
+    .delete-date-form input {
+        padding: 8px 10px;
+        border: 1px solid #dbe5e1;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+
+    .delete-date-btn {
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 6px;
+        background: #fee2e2;
+        color: #991b1b;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dashboard-container">
+    {% include 'admin_pannel/aside.html' %}
+    <main class="main-area">
+        {% include 'admin_pannel/header.html' %}
+        <section class="dashboard-content">
+            <div class="content-heading">
+                <div>
+                    <h2>Customer Inquiries</h2>
+                    <p>Total {{ total_count }} customer messages received across all properties.</p>
+                </div>
+            </div>
+
+            <!-- Filter Tabs & Search -->
+            <div class="filter-bar">
+                <div class="filter-tabs">
+                    <a href="{% url 'admin_inquiries' %}?status=all"
+                        class="filter-tab {% if selected_status == 'all' %}active{% endif %}">
+                        All (<span>{{ total_count }}</span>)
+                    </a>
+                    <a href="{% url 'admin_inquiries' %}?status=pending"
+                        class="filter-tab {% if selected_status == 'pending' %}active{% endif %}">
+                        Pending (<span>{{ pending_count }}</span>)
+                    </a>
+                    <a href="{% url 'admin_inquiries' %}?status=replied"
+                        class="filter-tab {% if selected_status == 'replied' %}active{% endif %}">
+                        Replied (<span>{{ replied_count }}</span>)
+                    </a>
+                    <a href="{% url 'admin_inquiries' %}?status=closed"
+                        class="filter-tab {% if selected_status == 'closed' %}active{% endif %}">
+                        Closed (<span>{{ closed_count }}</span>)
+                    </a>
+                </div>
+
+                <form method="GET" action="{% url 'admin_inquiries' %}"
+                    style="display: flex; gap: 8px; align-items: center;">
+                    {% if selected_status %}
+                    <input type="hidden" name="status" value="{{ selected_status }}">
+                    {% endif %}
+                    <input type="text" name="q" value="{{ search_query }}"
+                        placeholder="Search customer, message, property..." class="filter-input">
+                    <button type="submit" class="add-property-btn" style="padding: 8px 14px;"><i
+                            class="fa-solid fa-magnifying-glass"></i></button>
+                    {% if search_query %}
+                    <a href="{% url 'admin_inquiries' %}"
+                        style="font-size: 12px; color: var(--text-color); margin-left: 5px;">Clear</a>
+                    {% endif %}
+                </form>
+                <form method="post" action="{% url 'admin_delete_inquiries_by_date' %}" class="delete-date-form"
+                    onsubmit="return confirm('Delete all inquiries in the selected date range?');">
+                    {% csrf_token %}
+                    <label for="inquiry_start_date">From</label>
+                    <input type="date" id="inquiry_start_date" name="start_date" required>
+                    <label for="inquiry_end_date">To</label>
+                    <input type="date" id="inquiry_end_date" name="end_date" required>
+                    <button type="submit" class="delete-date-btn"><i class="fa-solid fa-trash"></i> Delete</button>
+                </form>
+            </div>
+
+            <!-- Inquiries Table -->
+            <div class="dashboard-card">
+                <div class="table-wrapper">
+                    <table class="property-table">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Sender</th>
+                                <th>Contact</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inq in inquiries %}
+                            <tr>
+                                <td>
+                                    <strong>{{ inq.property.title }}</strong>
+                                    <span style="display:block; font-size: 10px; color: var(--text-color);">
+                                        {{inq.property.property_code}}</span>
+                                </td>
+                                <td>
+                                    <div class="agent">
+                                        <div class="customer-avatar"
+                                            style="width: 28px; height: 28px; font-size: 10px;">
+                                            {{ inq.name|slice:":2"|upper }}
+                                        </div>
+                                        <span>{{ inq.name }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 11px;">
+                                        <a href="mailto:{{ inq.email }}" style="color: var(--secondary-color);">
+                                            <span>{{ inq.email }}</span>
+                                        </a>
+                                        {% if inq.phone %}
+                                        <br><span style="color: var(--text-color);">{{ inq.phone }}</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td style="max-width: 280px;">
+                                    <p
+                                        style="font-size: 12px; color: var(--primary-color); line-height: 1.4; margin-bottom: 4px;">
+                                        {{ inq.message }}</p>
+                                    {% if inq.reply_message %}
+                                    <div
+                                        style="background: #f0fdf4; border-left: 3px solid #22c55e; padding: 6px 8px; border-radius: 4px; margin-top: 6px; font-size: 11px;">
+                                        <strong style="color: #15803d;"><i class="fa-solid fa-reply"></i>
+                                            Replied:</strong>
+                                        <p style="color: #166534; margin: 2px 0 0;">{{ inq.reply_message }}</p>
+                                        <small style="color: #86efac; font-size: 10px;">{{ inq.replied_at|timesince }}
+                                            ago</small>
+                                    </div>
+                                    {% endif %}
+                                    {% if inq.customer_reply %}
+                                    <div
+                                        style="background: #eff6ff; border-left: 3px solid #3b82f6; padding: 6px 8px; border-radius: 4px; margin-top: 6px; font-size: 11px;">
+                                        <strong style="color: #1d4ed8;"><i class="fa-solid fa-user"></i> Customer
+                                            follow-up:</strong>
+                                        <p style="color: #1e40af; margin: 2px 0 0;">{{ inq.customer_reply }}</p>
+                                        <small style="color: #93c5fd; font-size: 10px;">
+                                            {{inq.customer_replied_at|timesince }} ago</small>
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span>{{ inq.created_at|date:"M d, Y" }}</span>
+                                    <br><small style="color: var(--text-color);">{{ inq.created_at|timesince }}
+                                        ago</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge {{ inq.status }}-badge">
+                                        {{ inq.status|capfirst }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 4px; align-items: center;">
+                                        <button type="button" class="btn-status-action"
+                                            style="background: var(--secondary-color); color: #ffffff; border: none; cursor: pointer;"
+                                            onclick="openReplyModal('{{ inq.id }}', '{{ inq.name|escapejs }}', '{{ inq.property.title|escapejs }}', '{{ inq.message|escapejs }}', '{{ inq.reply_message|escapejs }}')"
+                                            title="Reply to Customer">
+                                            <i class="fa-solid fa-reply"></i> Reply
+                                        </button>
+                                        {% if inq.status != 'closed' %}
+                                        <a href="{% url 'admin_update_inquiry_status' inq.id 'closed' %}"
+                                            class="btn-status-action" style="background: #f1f5f9; color: #475569;"
+                                            title="Close Inquiry">
+                                            <i class="fa-solid fa-check"></i> Close
+                                        </a>
+                                        {% endif %}
+                                        <a href="{% url 'admin_delete_inquiry' inq.id %}" class="btn-status-action"
+                                            style="background: #fee2e2; color: #991b1b;" title="Delete"
+                                            onclick="return confirm('Delete this inquiry?');">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-color);">
+                                    No inquiries found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reply Modal -->
+            <div class="settings-modal" id="adminReplyModal"
+                style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center;">
+                <div class="modal-content"
+                    style="background: #ffffff; border-radius: 10px; max-width: 500px; width: 90%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
+                        <h3 style="margin: 0; font-size: 17px; color: var(--primary-color);" id="replyModalHeading">
+                            Reply to Inquiry</h3>
+                        <button type="button" onclick="closeReplyModal()"
+                            style="border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--text-color);"><i
+                                class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <div
+                        style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                        <p style="font-size: 11px; color: var(--text-color); margin-bottom: 4px;"
+                            id="replyCustomerInfo"></p>
+                        <p style="font-size: 13px; color: var(--primary-color); line-height: 1.4; margin: 0;"
+                            id="replyInquiryMessage"></p>
+                    </div>
+
+                    <form id="replyForm" method="POST" action="">
+                        {% csrf_token %}
+                        <div style="margin-bottom: 16px;">
+                            <label
+                                style="display: block; font-size: 13px; font-weight: 600; color: var(--primary-color); margin-bottom: 6px;">Your
+                                Reply Message</label>
+                            <textarea name="reply_message" id="replyMessageInput" rows="4"
+                                style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; outline: none;"
+                                placeholder="Type your response to the customer..." required></textarea>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                            <button type="button" onclick="closeReplyModal()" class="btn-status-action"
+                                style="background: #e2e8f0; color: #334155; padding: 8px 16px; border: none; cursor: pointer;">Cancel</button>
+                            <button type="submit" class="btn-status-action"
+                                style="background: var(--secondary-color); color: #ffffff; padding: 8px 18px; border: none; cursor: pointer;">Send
+                                Reply</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+        {% include 'admin_pannel/footer.html' %}
+    </main>
+</div>
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+<script>
+    function openReplyModal(inquiryId, customerName, propertyTitle, originalMessage, existingReply) {
+        const modal = document.getElementById('adminReplyModal');
+        const form = document.getElementById('replyForm');
+        const heading = document.getElementById('replyModalHeading');
+        const custInfo = document.getElementById('replyCustomerInfo');
+        const inqMsg = document.getElementById('replyInquiryMessage');
+        const replyInput = document.getElementById('replyMessageInput');
+
+        form.action = `/admin/inquiries/${inquiryId}/reply/`;
+        heading.textContent = `Reply to ${customerName}`;
+        custInfo.textContent = `Property: ${propertyTitle}`;
+        inqMsg.textContent = `"${originalMessage}"`;
+        replyInput.value = existingReply || '';
+
+        modal.style.display = 'flex';
+    }
+
+    function closeReplyModal() {
+        document.getElementById('adminReplyModal').style.display = 'none';
+    }
+
+    window.addEventListener('click', function (e) {
+        const modal = document.getElementById('adminReplyModal');
+        if (e.target === modal) {
+            closeReplyModal();
+        }
+    });
+</script>
+{% endblock %}

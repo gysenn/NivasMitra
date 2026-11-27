@@ -1,0 +1,136 @@
+{% extends "../base.html" %}
+{% load static %}
+{% block title %} Notifications | NivasMitra{%endblock %}
+{% block link_block %}
+<link rel="icon" type="image/x-icon" href="{% static 'image/logo/logo.jpeg' %}" />
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/notifications.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/aside.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/header.css' %}" />
+<link rel="stylesheet" href="{% static 'css/admin_pannel/footer.css' %}" />
+{% endblock %}
+{% block content %}
+<div class="notification-container">
+
+    {% include 'agent_pannel/aside.html' %}
+
+    <main class="main-area">
+        {% include 'agent_pannel/header.html' %}
+
+        <section class="notification-page">
+
+            <!-- Page Header -->
+            <div class="page-header">
+
+                <div>
+                    <h1>Notifications</h1>
+                    <p>Stay updated with recent activities and alerts.</p>
+                </div>
+
+                <a href="{% url 'agent_mark_all_read' %}" class="mark-all-btn" id="markAllRead">
+                    <i class="fa-solid fa-check-double"></i>
+                    Mark all as read
+                </a>
+
+            </div>
+
+
+            <!-- Notification Summary -->
+            <div class="notification-summary">
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fa-regular fa-bell"></i>
+                    </div>
+
+                    <div>
+                        <span>Total Notifications</span>
+                        <strong>{{ total_notifications }}</strong>
+                    </div>
+                </div>
+
+
+                <div class="summary-card unread-card">
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+
+                    <div>
+                        <span>Unread</span>
+                        <strong id="unreadCount">{{ unread_count }}</strong>
+                    </div>
+                </div>
+
+
+                <div class="summary-card">
+                    <div class="summary-icon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <div>
+                        <span>Read</span>
+                        <strong>{{ read_count }}</strong>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Notification List -->
+            <section class="notifications-container">
+
+                <div class="notification-title">
+                    <h2>Recent Notifications</h2>
+                </div>
+
+                {% for notif in notifications %}
+                <div class="notification {% if not notif.is_read %}unread{% else %}read{% endif %}">
+
+                    <div class="notification-icon {% if notif.notification_type == 'property' %}property{% elif notif.notification_type == 'inquiry' %}inquiry{% elif notif.notification_type == 'user' %}user{% else %}success{% endif %}">
+                        {% if notif.notification_type == 'property' %}
+                        <i class="fa-solid fa-house"></i>
+                        {% elif notif.notification_type == 'inquiry' %}
+                        <i class="fa-solid fa-envelope"></i>
+                        {% elif notif.notification_type == 'user' %}
+                        <i class="fa-solid fa-user-plus"></i>
+                        {% else %}
+                        <i class="fa-solid fa-bell"></i>
+                        {% endif %}
+                    </div>
+
+                    <div class="notification-content">
+                        <h3>{{ notif.title }}</h3>
+
+                        <p>{{ notif.message }}</p>
+
+                        <span class="notification-time">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ notif.created_at|timesince }} ago
+                        </span>
+                    </div>
+
+                    <form action="{% url 'agent_delete_notification' notif.id %}" method="post" style="margin-left: auto;">
+                        {% csrf_token %}
+                        <button type="submit" class="notification-menu" title="Delete notification" style="border: none; background: transparent; cursor: pointer;">
+                            <i class="fa-solid fa-trash" style="color: var(--secondary-text-color);"></i>
+                        </button>
+                    </form>
+
+                </div>
+                {% empty %}
+                <p style="padding: 25px; color: var(--secondary-text-color); text-align: center;">No notifications found.</p>
+                {% endfor %}
+
+            </section>
+
+        </section>
+        <!-- footer -->
+        {% include 'agent_pannel/footer.html' %}
+    </main>
+
+</div>
+
+
+<script src="{% static 'js/admin_pannel/admin_dashboard.js' %}"></script>
+<script src="{% static 'js/admin_pannel/notifications.js' %}"></script>
+{% endblock %}

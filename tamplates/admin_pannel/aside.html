@@ -1,0 +1,87 @@
+<aside class="sidebar" id="sidebar">
+
+    <div class="logo-area">
+        <a href="{% url 'admin_dashboard' %}">
+            <div class="logo-icon">
+                <i class="fa-solid fa-building"></i>
+            </div>
+
+            <div class="logo-text">
+                <h2>NivasMitra</h2>
+            </div>
+        </a>
+    </div>
+
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <a href="{% url 'admin_dashboard' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'admin_properties' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_properties' %}active{% endif %}">
+            <i class="fa-solid fa-building"></i>
+            <span>Properties</span>
+        </a>
+
+        <a href="{% url 'admin_sales_rentals' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_sales_rentals' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Sales &amp; Rentals</span>
+        </a>
+
+        <a href="{% url 'admin_agents' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_agents' %}active{% endif %}">
+            <i class="fa-solid fa-user-tie"></i>
+            <span>Agents</span>
+        </a>
+
+        <a href="{% url 'admin_customers' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_customers' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i>
+            <span>Customers</span>
+        </a>
+
+        <a href="{% url 'admin_inquiries' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_inquiries' %}active{% endif %}">
+            <i class="fa-solid fa-envelope"></i>
+            <span>Inquiries</span>
+            {% if pending_inquiries_count %}
+            <span class="notification-count">{{ pending_inquiries_count }}</span>
+            {% endif %}
+        </a>
+
+        <p class="menu-title second-title">MANAGEMENT</p>
+
+        <a href="{% url 'admin_settings' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+        </a>
+
+    </nav>
+
+
+    <!-- Sidebar Bottom -->
+    <div class="sidebar-bottom">
+
+        <a href="{% url 'admin_profile' %}"
+            class="nav-link {% if request.resolver_match.url_name == 'admin_profile' %}active{% endif %}">
+            <i class="fa-solid fa-user"></i>
+            <span>My Profile</span>
+        </a>
+
+        <a href="{% url 'logout' %}" class="nav-link logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+
+    </div>
+
+</aside>

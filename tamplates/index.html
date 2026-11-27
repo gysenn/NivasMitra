@@ -9,26 +9,36 @@
 {% block content %}
 <header>
   <div class="logo_img">
-    <a href="">
+    <a href="{% url 'index' %}">
       <img src="{% static 'image/logo/logo.jpeg' %}" alt="Logo of the website" />
     </a>
   </div>
   <nav>
     <ul>
-      <li><a href="">Buy</a></li>
-      <li><a href="">Sell</a></li>
-      <li><a href="">Rent</a></li>
-      <li><a href="">Services</a></li>
-      <li><a href="">About Us</a></li>
+      <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+      <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+      <li><a href="{% url 'services' %}">Services</a></li>
+      <li><a href="{% url 'about' %}">About Us</a></li>
       <li><a href="#contact-section">Contact</a></li>
     </ul>
   </nav>
   <div class="login_Signup_link">
-    <a href="{% url 'login' %}" clas s="login_link">Login</a>
+    {% if request.user.is_authenticated %}
+    {% if request.user.is_staff or request.user.is_superuser or request.user.profile.account_type == 'admin' %}
+    <a href="{% url 'admin_dashboard' %}" class="login_link">Dashboard</a>
+    {% elif request.user.profile.account_type == 'agent' %}
+    <a href="{% url 'agent_dashboard' %}" class="login_link">Dashboard</a>
+    {% else %}
+    <a href="{% url 'customer_dashboard' %}" class="login_link">Dashboard</a>
+    {% endif %}
+    <a href="{% url 'logout' %}" class="signup_link" style="background-color: var(--danger-color);">Logout</a>
+    {% else %}
+    <a href="{% url 'login' %}" class="login_link">Login</a>
     <a href="{% url 'signup' %}" class="signup_link">Sign up</a>
+    {% endif %}
   </div>
 </header>
-<main>
+<main id="top">
   <section class="hero">
     <div class="hero_text">
       <p>Trusted Property Platform</p>
@@ -37,17 +47,23 @@
       <p>Discover apartments, houses, land and rental spaces across Nepal with ease </p>
     </div>
     <div class="search_container">
-      <form action="">
+      <form action="{% url 'public_properties' 'buy' %}" method="get">
         <div class="search_input_box">
-          <input type="text" name="area" id="search_area" placeholder="Chose Area">
+          <input type="text" name="area" id="search_area" placeholder="Chose Area" value="{{ request.GET.area }}">
           <i class="fa-solid fa-magnifying-glass"></i>
         </div>
         <div class="search_input_box">
-          <input type="text" name="property_type" id="search_property_type" placeholder="Property Type">
+          <select name="property_type" id="search_property_type" aria-label="Property Type">
+            <option value="">Property Type</option>
+            {% for value, label, is_selected in property_type_options %}
+            <option value="{{ value }}" {% if is_selected %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
           <i class="fa-solid fa-angle-down"></i>
         </div>
         <div class="search_input_box">
-          <input type="text" name="average_price" id="search_average_price" placeholder="Average Price">
+          <input type="text" name="max_price" id="search_average_price" placeholder="Max Price"
+            value="{{ request.GET.max_price }}">
           <i class="fa-solid fa-angle-down"></i>
         </div>
         <div class="search_btn">
@@ -56,7 +72,7 @@
       </form>
     </div>
   </section>
-  <section class="static_section">
+  <section class="static_section" id="about-section">
     <div class="static_info">
       <div class="static_icon">
         <img src="{% static 'image/icon/HomeIcon.png' %}" alt="Home icon">
@@ -87,263 +103,166 @@
   </section>
   <section class="category_navigation">
     <div class="category_container">
-      <a href="" class="category_option_active">Home</a>
-      <a href="" class="category_option">Apartment</a>
-      <a href="" class="category_option">Land</a>
-      <a href="" class="category_option">Rent</a>
+      <a href="{% url 'index' %}"
+        class="{% if not selected_category %}category_option_active{% else %}category_option{% endif %}">All</a>
+      <a href="{% url 'index' %}?category=Home"
+        class="{% if selected_category == 'Home' %}category_option_active{% else %}category_option{% endif %}">Home</a>
+      <a href="{% url 'index' %}?category=Apartment"
+        class="{% if selected_category == 'Apartment' %}category_option_active{% else %}category_option{% endif %}">Apartment</a>
+      <a href="{% url 'index' %}?category=Land"
+        class="{% if selected_category == 'Land' %}category_option_active{% else %}category_option{% endif %}">Land</a>
+      <a href="{% url 'index' %}?category=Buy"
+        class="{% if selected_category == 'Buy' %}category_option_active{% else %}category_option{% endif %}">Buy</a>
+      <a href="{% url 'index' %}?category=Rent"
+        class="{% if selected_category == 'Rent' %}category_option_active{% else %}category_option{% endif %}">Rent</a>
     </div>
   </section>
-  <section class="top_listing">
+  <section class="top_listing" id="top-listings">
     <div class="toplisting_heading">
       <h1>
         Top Listings
       </h1>
       <p>Discover the best properties selected for you</p>
-      <a href="" class="toplisting_viewall">
+      <a href="{% url 'public_properties' 'top' %}" class="toplisting_viewall">
         View All
         <i class="fa-solid fa-angle-right"></i>
       </a>
     </div>
-    <div class="toplisting_container">
+    <div class="toplisting-carousel-shell">
       <button class="carousel_arrow_left"><i class="fa-solid fa-angle-left"></i></button>
       <button class="carousel_arrow_right"><i class="fa-solid fa-angle-right"></i></button>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
+      <div class="toplisting_container" id="toplisting-carousel">
+        {% for prop in top_listings %}
+        <div class="property_card">
+          <div class="property-image">
+            {% if prop.image %}
+            <img src="{{ prop.image.url }}" alt="{{ prop.title }}">
+            {% else %}
+            <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
+            {% endif %}
           </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
+          <div class="property_info">
+            <div class="property_title">
+              <h4>{{ prop.title }}</h4>
+            </div>
+            <div class="property_address">
+              <i class="fa-solid fa-location-dot"></i>
+              <p>{{ prop.location }}{% if prop.address %}, {{ prop.address }}{% endif %}</p>
+            </div>
+            <div class="property_feature">
+              <div class="feature_icon">
+                <div class="feature_icon bed">
+                  <p>{{ prop.bedrooms }}</p>
+                  <i class="fa-solid fa-bed"></i>
+                </div>
+                <div class="feature_title">
+                  <p>Bedroom</p>
+                </div>
               </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
+              <div class="feature_icon" id="hall_icon">
+                <div class="feature_icon hall">
+                  <p>{{ prop.halls }}</p>
+                  <i class="fa-solid fa-couch"></i>
+                </div>
+                <div class="feature_title">
+                  <p>Hall</p>
+                </div>
+              </div>
+              <div class="feature_icon" id="kitchen_icon">
+                <div class="feature_icon kitchen">
+                  <p>{{ prop.kitchens }}</p>
+                  <i class="fa-solid fa-kitchen-set"></i>
+                </div>
+                <div class="feature_title">
+                  <p>Kitchen</p>
+                </div>
+              </div>
+              <div class="feature_icon">
+                <div class="feature_icon area">
+                  <p>{{ prop.area }}</p>
+                  <i class="fa-solid fa-chart-area"></i>
+                </div>
+                <div class="feature_title">
+                  <p>Square Ft</p>
+                </div>
               </div>
             </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
+            <div class="property_rate_detail">
+              <p>Rs. {{ prop.price|floatformat:0 }}</p>
+              <span>
+                <a class="property_detail_btn"
+                  href="{% if user.is_authenticated and user.profile.account_type == 'customer' %}{% url 'payment_form' prop.id %}{% else %}{% url 'property_detail' prop.id %}#detailInquiryForm{% endif %}">
+                  {{ prop.action_label }}
+                </a>
+                <a href="{% url 'property_detail' prop.id %}" class="property_detail_btn">Details</a>
+              </span>
             </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
           </div>
         </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/wp12489817.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
+        {% empty %}
+        <p style="padding: 20px; color: var(--secondary-text-color);">No properties found matching your criteria.</p>
+        {% endfor %}
       </div>
     </div>
   </section>
-  <section class="featured_listing">
+  <section class="featured_listing" id="featured-listings">
     <div class="featuredlisting_heading">
       <h1>
         Featured Listings
       </h1>
       <p>Explore our handpicked premium properties available at the best locations and prices.</p>
+      <a href="{% url 'public_properties' 'featured' %}" class="toplisting_viewall">View All <i
+          class="fa-solid fa-angle-right"></i></a>
     </div>
     <div class="featuredlisting_container">
+      {% for prop in featured_listings %}
       <div class="property_card">
         <div class="property-image">
-          <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
+          {% if prop.image %}
+          <img src="{{ prop.image.url }}" alt="{{ prop.title }}">
+          {% else %}
           <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
+          {% endif %}
         </div>
         <div class="property_info">
           <div class="property_title">
-            <h4>SkyView Residency</h4>
+            <h4>{{ prop.title }}</h4>
           </div>
           <div class="property_address">
             <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
+            <p>{{ prop.location }}{% if prop.address %}, {{ prop.address }}{% endif %}</p>
           </div>
           <div class="property_feature">
             <div class="feature_icon">
               <div class="feature_icon bed">
-                <p>3</p>
+                <p>{{ prop.bedrooms }}</p>
                 <i class="fa-solid fa-bed"></i>
-
               </div>
               <div class="feature_title">
                 <p>Bedroom</p>
               </div>
             </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
+            <div class="feature_icon" id="hall_icon">
+              <div class="feature_icon hall">
+                <p>{{ prop.halls }}</p>
+                <i class="fa-solid fa-couch"></i>
               </div>
               <div class="feature_title">
-                <p>Washroom</p>
+                <p>Hall</p>
+              </div>
+            </div>
+            <div class="feature_icon" id="kitchen_icon">
+              <div class="feature_icon kitchen">
+                <p>{{ prop.kitchens }}</p>
+                <i class="fa-solid fa-kitchen-set"></i>
+              </div>
+              <div class="feature_title">
+                <p>Kitchen</p>
               </div>
             </div>
             <div class="feature_icon">
               <div class="feature_icon area">
-                <p>1200</p>
+                <p>{{ prop.area }}</p>
                 <i class="fa-solid fa-chart-area"></i>
               </div>
               <div class="feature_title">
@@ -352,783 +271,24 @@
             </div>
           </div>
           <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
+            <p>Rs. {{ prop.price|floatformat:0 }}</p>
+            <span>
+              <a class="property_detail_btn"
+                href="{% if user.is_authenticated and user.profile.account_type == 'customer' %}{% url 'payment_form' prop.id %}{% else %}{% url 'property_detail' prop.id %}#detailInquiryForm{% endif %}">
+                {{ prop.action_label }}
+              </a>
+              <a href="{% url 'property_detail' prop.id %}" class="property_detail_btn">Details</a>
+            </span>
           </div>
         </div>
       </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/wp12489817.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/wp12489817.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/wp12489817.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/wp12489817.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/wp12489817.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/5089528.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/2ndproperty.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
-      <div class="property_card">
-        <div class="property-image">
-          <img src="{% static 'image/pic/wp12489817.jpg' %}" alt="Property picture">
-        </div>
-        <div class="property_info">
-          <div class="property_title">
-            <h4>SkyView Residency</h4>
-          </div>
-          <div class="property_address">
-            <i class="fa-solid fa-location-dot"></i>
-            <p>Rapti-4,Chitwan,Bhandara</p>
-          </div>
-          <div class="property_feature">
-            <div class="feature_icon">
-              <div class="feature_icon bed">
-                <p>3</p>
-                <i class="fa-solid fa-bed"></i>
-
-              </div>
-              <div class="feature_title">
-                <p>Bedroom</p>
-              </div>
-            </div>
-            <div class="feature_icon" id="wahroom_icon">
-              <div class="feature_icon washroom">
-                <p>2</p>
-                <i class="fa-solid fa-bath fa-flip-horizontal"></i>
-              </div>
-              <div class="feature_title">
-                <p>Washroom</p>
-              </div>
-            </div>
-            <div class="feature_icon">
-              <div class="feature_icon area">
-                <p>1200</p>
-                <i class="fa-solid fa-chart-area"></i>
-              </div>
-              <div class="feature_title">
-                <p>Square Ft</p>
-              </div>
-            </div>
-          </div>
-          <div class="property_rate_detail">
-            <p>Rs.2,00,00,000</p>
-            <a href="" class="property_detail_btn">View Details</a>
-          </div>
-        </div>
-      </div>
+      {% empty %}
+      <p style="padding: 20px; color: var(--secondary-text-color);">No featured properties currently available.</p>
+      {% endfor %}
     </div>
     <div class="featuredlisting_pagination">
       <button class="left_pagination_button"><i class="fa-solid fa-angle-left"></i></button>
-      <p>1/4</p>
+      <p>1/1</p>
       <button class="right_pagination_button"><i class="fa-solid fa-angle-right"></i></button>
     </div>
   </section>
@@ -1148,7 +308,7 @@
         <h2>Buy a House</h2>
         <p>Explore a wide range of verified properties and find the perfect house that matches your lifestyle and
           budget. Start your journey toward owning your ideal property with ease and confidence.</p>
-        <button>Find a House</button>
+        <a href="{% url 'public_properties' 'buy' %}" class="property_detail_btn">Find a House</a>
       </div>
       <div class="Service_card">
         <img src="{% static 'image/icon/SellLandIcon.png' %}"
@@ -1156,7 +316,7 @@
         <h2>Sell a Land</h2>
         <p>List your property with ease and connect with genuine buyers quickly. Get the best value for your land
           through a trusted and secure platform designed to make selling simple and hassle-free.</p>
-        <button>Sell a Land</button>
+        <a href="{% url 'login' %}" class="property_detail_btn">Sell a Land</a>
       </div>
       <div class="Service_card">
         <img src="{% static 'image/icon/SellHouseIcon.png' %}"
@@ -1164,7 +324,7 @@
         <h2>Sell a House</h2>
         <p>List your property effortlessly and reach potential buyers faster. Our trusted platform helps you get the
           best value for your House with a smooth, secure, and hassle-free selling experience.</p>
-        <button>Sell a House</button>
+        <a href="{% url 'login' %}" class="property_detail_btn">Sell a House</a>
       </div>
       <div class="Service_card">
         <img src="{% static 'image/icon/RentHouseIcon.png' %}"
@@ -1172,11 +332,11 @@
         <h2>Rent a House</h2>
         <p>Find your ideal rental home from a wide range of verified listings. Enjoy a simple, fast, and secure process
           to rent a house that fits your needs and budget.</p>
-        <button>Rent a House</button>
+        <a href="{% url 'public_properties' 'rent' %}" class="property_detail_btn">Rent a House</a>
       </div>
     </div>
   </section>
-  <section class="aboutWebsite">
+  <section class="aboutWebsite" id="aboutWebsite">
     <img src="{% static 'image/pic/aboutsectionpic.avif' %}"
       alt="Picture of a house put in the about section of website">
     <div class="website_details">
@@ -1187,7 +347,7 @@
         We ensure that all listed properties are verified and sourced from reliable providers to guarantee safety and
         trust. Our mission is to help you find the best homes, land, and rental options that match your needs and budget
         with confidence and ease.</p>
-      <button>Read more</button>
+      <a href="{% url 'about' %}" class="property_detail_btn">Read more</a>
     </div>
   </section>
   <section class="contact_section" id="contact-section">
@@ -1205,11 +365,12 @@
       </div>
     </div>
     <div class="contact_form">
-      <form action="">
+      <form action="{% url 'index' %}" method="post">
+        {% csrf_token %}
         <div class="inline_Wrapper">
           <div class="input_box">
             <Label for="fname">First Name</Label>
-            <input type="text" name="first_name" id="lname" placeholder="First Name">
+            <input type="text" name="first_name" id="fname" placeholder="First Name">
           </div>
           <div class="input_box">
             <Label for="lname">Last Name</Label>
@@ -1235,37 +396,37 @@
       </form>
     </div>
   </section>
-  <a href="#" class="to_top">
+  <a href="#top" class="to_top">
     <i class="fa-sharp fa-solid fa-up-long"></i>
   </a>
 </main>
 <footer>
   <div class="main_footer">
-    <a href="" class="website_logo">
+    <a href="{% url 'index' %}" class="website_logo">
       <img src="{% static 'image/logo/logo.jpeg' %}" alt="Logo of the website" />
     </a>
     <div class="footer_menu">
       <div class="quick_link">
         <h3>Qucik Link</h3>
         <ul>
-          <li><a href="">Top Listings</a></li>
-          <li><a href="">Featured Listings</a></li>
-          <li><a href="">Privacy Policy</a></li>
-          <li><a href="">Terms & Conditions</a></li>
-          <li><a href="">About Us</a></li>
+          <li><a href="{% url 'public_properties' 'top' %}">Top Listings</a></li>
+          <li><a href="{% url 'public_properties' 'featured' %}">Featured Listings</a></li>
+          <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+          <li><a href="{% url 'terms_and_conditions' %}">Terms &amp; Conditions</a></li>
+          <li><a href="{% url 'about' %}">About Us</a></li>
         </ul>
       </div>
       <div class="social_media">
         <h3>Socail Media</h3>
         <ul>
-          <li><a href="">FaceBook</a></li>
-          <li><a href="">Instagram</a></li>
-          <li><a href="">LinkedIn</a></li>
-          <li><a href="">Gmail</a></li>
-          <li><a href="">WhatsApp</a></li>
+          <li><a href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="mailto:ghanashyamshrestha340283@gmail.com">Gmail</a></li>
+          <li><a href="https://wa.me/9779842605730" target="_blank" rel="noopener">WhatsApp</a></li>
         </ul>
       </div>
-      <div class="contact_us">
+      <div class="contact_us" id="contact-section">
         <h3>Contact Us</h3>
         <ul>
           <li><i class="fa-solid fa-location-dot"></i>Rapti-4,Chitwan,Bhandara</li>
@@ -1280,11 +441,16 @@
   <div class="end_footer">
     <h4>@copy; 2026 NivasMitra. Trusted Property Solutions for Modern Living.</h4>
     <div class="socail_media_icon">
-      <a href=""><img src="{% static 'image/icon/facebook.png' %}" alt=""></a>
-      <a href=""><img src="{% static 'image/icon/instagram.png' %}" alt=""></a>
-      <a href=""><img src="{% static 'image/icon/linkedin.png' %}" alt=""></a>
-      <a href=""><img src="{% static 'image/icon/gmail.png' %}" alt=""></a>
-      <a href=""><img src="{% static 'image/icon/whatsapp.png' %}" alt=""></a>
+      <a href="https://www.facebook.com/" target="_blank" rel="noopener"><img
+          src="{% static 'image/icon/facebook.png' %}" alt="Facebook"></a>
+      <a href="https://www.instagram.com/" target="_blank" rel="noopener"><img
+          src="{% static 'image/icon/instagram.png' %}" alt="Instagram"></a>
+      <a href="https://www.linkedin.com/" target="_blank" rel="noopener"><img
+          src="{% static 'image/icon/linkedin.png' %}" alt="LinkedIn"></a>
+      <a href="mailto:ghanashyamshrestha340283@gmail.com"><img src="{% static 'image/icon/gmail.png' %}"
+          alt="Email"></a>
+      <a href="https://wa.me/9779842605730" target="_blank" rel="noopener"><img
+          src="{% static 'image/icon/whatsapp.png' %}" alt="WhatsApp"></a>
     </div>
   </div>
 </footer>

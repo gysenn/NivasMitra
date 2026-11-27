@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Services | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}">
+<link rel="stylesheet" href="{% static 'css/index_style.css' %}">
+<style>
+    .service-page {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 64px 24px 90px;
+    }
+
+    .service-hero {
+        display: grid;
+        grid-template-columns: 1.2fr .8fr;
+        gap: 42px;
+        align-items: center;
+        margin-bottom: 58px;
+    }
+
+    .service-kicker,
+    .about-kicker {
+        color: var(--primary-color);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .service-hero h1,
+    .about-hero h1 {
+        color: var(--secondary-color);
+        font-size: clamp(34px, 5vw, 58px);
+        line-height: 1.08;
+        margin: 12px 0 18px;
+    }
+
+    .service-hero p,
+    .about-hero p {
+        color: var(--secondary-text-color);
+        font-size: 17px;
+        line-height: 1.7;
+        max-width: 620px;
+    }
+
+    .service-hero img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        border-radius: 14px;
+    }
+
+    .service-page h2 {
+        color: var(--secondary-color);
+        font-size: 28px;
+        margin-bottom: 8px;
+    }
+
+    .service-intro {
+        color: var(--secondary-text-color);
+        margin-bottom: 24px;
+    }
+
+    .service-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .service-card {
+        position: relative;
+        min-height: 250px;
+        padding: 28px;
+        background: #fff;
+        border: 1px solid #e5ece9;
+        border-radius: 12px;
+        box-shadow: 0 8px 22px rgba(4, 28, 67, .08);
+    }
+
+    .service-card img {
+        width: 58px;
+        height: 64px;
+        object-fit: contain;
+        margin-bottom: 13px;
+    }
+
+    .service-card h3 {
+        color: var(--secondary-color);
+        font-size: 21px;
+        margin-bottom: 9px;
+    }
+
+    .service-card p {
+        color: var(--text-color);
+        line-height: 1.6;
+        max-width: 430px;
+    }
+
+    .service-card a {
+        display: inline-flex;
+        margin-top: 18px;
+        padding: 10px 15px;
+        border-radius: 6px;
+        background: var(--secondary-color);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .service-card a:hover {
+        background: var(--primary-color);
+    }
+
+    @media (max-width: 720px) {
+
+        .service-hero,
+        .service-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .service-page {
+            padding-top: 40px;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<header>
+    <div class="logo_img">
+        {% if request.user.is_authenticated %}
+        <a href="{% url 'customer_home' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+        {% else %}
+        <a href="{% url 'index' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+        {% endif %}
+    </div>
+    <nav>
+        <ul>
+            {% if request.user.is_authenticated %}
+            <li><a href="{% url 'customer_home' %}">Home</a></li>
+            <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+            <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+            <li><a href="{% url 'services' %}">Services</a></li>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            <li><a href="{% url 'customer_properties' %}">Explore Properties</a></li>
+            <li><a href="{% url 'customer_dashboard' %}">Dashboard</a></li>
+            <li><a href="#contact-section">Contact</a></li>
+            {% else %}
+            <li><a href="{% url 'public_properties' 'buy' %}">Buy</a></li>
+            <li><a href="{% url 'public_properties' 'rent' %}">Rent</a></li>
+            <li><a href="{% url 'services' %}">Services</a></li>
+            <li><a href="{% url 'about' %}">About Us</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="login_Signup_link">
+        {% if request.user.is_authenticated %}
+        {% if request.user.is_staff or request.user.is_superuser or request.user.profile.account_type == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}" class="login_link">Dashboard</a>
+        {% elif request.user.profile.account_type == 'agent' %}
+        <a href="{% url 'agent_dashboard' %}" class="login_link">Dashboard</a>
+        {% else %}
+        <a href="{% url 'customer_dashboard' %}" class="login_link">Dashboard</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="signup_link" style="background-color: var(--danger-color);">Logout</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="login_link">Login</a>
+        <a href="{% url 'signup' %}" class="signup_link">Sign up</a>
+        {% endif %}
+    </div>
+</header>
+<main class="service-page">
+    <section class="service-hero">
+        <div><span class="service-kicker">Property guidance, made practical</span>
+            <h1>One place for every move.</h1>
+            <p>Whether you are searching for a home, preparing a listing, or finding a rental, NivasMitra gives you a
+                clear path from first search to confident next step.</p>
+        </div>
+        <img src="{% static 'image/pic/herosection_image.jpg' %}" alt="Modern home exterior">
+    </section>
+    <section aria-labelledby="service-heading">
+        <h2 id="service-heading">Choose your next step</h2>
+        <p class="service-intro">Explore verified options and connect with the right workflow for your property goal.
+        </p>
+        <div class="service-grid">
+            <article class="service-card"><img src="{% static 'image/icon/BuyHouseIcon.png' %}" alt="Buy a house">
+                <h3>Buy a House</h3>
+                <p>Compare available homes by location, type, and budget, then open a listing to contact its agent.</p>
+                <a href="{% url 'public_properties' 'buy' %}">Explore homes</a>
+            </article>
+            <article class="service-card"><img src="{% static 'image/icon/RentHouseIcon.png' %}" alt="Rent a house">
+                <h3>Rent a House</h3>
+                <p>Find current rental homes and spaces with practical details to help you shortlist quickly.</p><a
+                    href="{% url 'public_properties' 'rent' %}">Browse rentals</a>
+            </article>
+            <article class="service-card"><img src="{% static 'image/icon/SellLandIcon.png' %}" alt="Sell land">
+                <h3>Sell Land</h3>
+                <p>Sign in to access the agent workflow and submit a land listing for review by the NivasMitra team.</p>
+                <a href="{% url 'login' %}">Start a listing</a>
+            </article>
+            <article class="service-card"><img src="{% static 'image/icon/SellHouseIcon.png' %}" alt="Sell a house">
+                <h3>Sell a House</h3>
+                <p>Present your property details, photos, and pricing to reach people actively searching for a home.</p>
+                <a href="{% url 'login' %}">List your property</a>
+            </article>
+        </div>
+    </section>
+</main>
+{% include 'public_footer.html' %}
+{% endblock %}

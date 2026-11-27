@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Privacy Policy | NivasMitra{% endblock %}
+{% block link_block %}
+<link rel="stylesheet" href="{% static 'css/color_variables.css' %}">
+<link rel="stylesheet" href="{% static 'css/index_style.css' %}">
+<link rel="stylesheet" href="{% static 'css/legal_pages.css' %}">
+{% endblock %}
+{% block content %}
+<header class="legal-header">
+    <div class="logo_img">
+        <a href="{% url 'index' %}"><img src="{% static 'image/logo/logo.jpeg' %}" alt="NivasMitra"></a>
+    </div>
+    <a class="legal-back-link" href="{% url 'index' %}">Back to home</a>
+</header>
+<main class="legal-page">
+    <p class="legal-eyebrow">NivasMitra</p>
+    <h1>Privacy Policy</h1>
+    <p class="legal-intro">Your privacy matters to us. This policy explains how NivasMitra collects, uses, and protects
+        information when you use our property platform.</p>
+
+    <section class="legal-section">
+        <h2>Information we collect</h2>
+        <p>We may collect your name, email address, phone number, account details, property preferences, inquiries, and
+            information you provide when contacting an agent or administrator.</p>
+    </section>
+    <section class="legal-section">
+        <h2>How we use information</h2>
+        <p>We use this information to create and manage accounts, connect customers with property agents, process
+            inquiries, improve our services, send important account messages, and maintain platform security.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Information sharing</h2>
+        <p>We share inquiry details with the relevant property agent so they can respond to you. We do not sell your
+            personal information. We may disclose information when required by law or to protect the safety and
+            integrity of the platform.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Data protection and retention</h2>
+        <p>We use reasonable measures to protect account and inquiry information. We retain information only as long as
+            needed for the purposes described here, legal obligations, dispute resolution, and legitimate business
+            records.</p>
+    </section>
+    <section class="legal-section">
+        <h2>Your choices</h2>
+        <p>You may review or update account information through your dashboard. For privacy questions or requests,
+            contact us at <a href="mailto:ghanashyamshrestha340283@gmail.com">ghanashyamshrestha340283@gmail.com</a>.
+        </p>
+    </section>
+    <p class="legal-updated">Last updated: September 8, 2026</p>
+</main>
+{% include 'public_footer.html' %}
+{% endblock %}

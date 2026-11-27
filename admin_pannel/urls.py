@@ -1,0 +1,31 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.AdminDashboardView.as_view(), name='admin_dashboard'),
+    path('properties/', views.AdminPropertiesView.as_view(), name='admin_properties'),
+    path('sales-rentals/', views.AdminSalesRentalsView.as_view(), name='admin_sales_rentals'),
+    path('properties/<int:pk>/', views.AdminPropertyDetailView.as_view(), name='admin_property_detail'),
+    path('properties/<int:pk>/approve/', views.AdminApprovePropertyView.as_view(), name='admin_approve_property'),
+    path('properties/<int:pk>/reject/', views.AdminRejectPropertyView.as_view(), name='admin_reject_property'),
+    path('properties/<int:pk>/feature/approve/', views.AdminApproveFeatureRequestView.as_view(), name='admin_approve_feature_request'),
+    path('properties/<int:pk>/feature/reject/', views.AdminRejectFeatureRequestView.as_view(), name='admin_reject_feature_request'),
+    path('properties/<int:pk>/feature/remove/', views.AdminRemoveFeaturedView.as_view(), name='admin_remove_featured'),
+    path('properties/<int:pk>/delete/', views.AdminDeletePropertyView.as_view(), name='admin_delete_property'),
+    path('agents/', views.AdminAgentsView.as_view(), name='admin_agents'),
+    path('agents/add/', views.AdminAddAgentView.as_view(), name='admin_add_agent'),
+    path('customers/', views.AdminCustomersView.as_view(), name='admin_customers'),
+    path('users/<int:user_id>/toggle/', views.AdminToggleUserStatusView.as_view(), name='admin_toggle_user_status'),
+    path('users/<int:user_id>/delete/', views.AdminDeleteUserView.as_view(), name='admin_delete_user'),
+    path('inquiries/', views.AdminInquiriesView.as_view(), name='admin_inquiries'),
+    path('inquiries/<int:pk>/reply/', views.AdminReplyInquiryView.as_view(), name='admin_reply_inquiry'),
+    path('inquiries/<int:pk>/status/<str:status>/', views.AdminUpdateInquiryStatusView.as_view(), name='admin_update_inquiry_status'),
+    path('inquiries/<int:pk>/delete/', views.AdminDeleteInquiryView.as_view(), name='admin_delete_inquiry'),
+    path('inquiries/delete-by-date/', views.AdminDeleteInquiriesByDateView.as_view(), name='admin_delete_inquiries_by_date'),
+    path('notification/', views.AdminNotificationView.as_view(), name='admin_notification'),
+    path('notification/mark-all-read/', views.AdminMarkAllReadView.as_view(), name='admin_mark_all_read'),
+    path('notification/<int:pk>/delete/', views.AdminDeleteNotificationView.as_view(), name='admin_delete_notification'),
+    path('notification/delete-by-date/', views.AdminDeleteNotificationsByDateView.as_view(), name='admin_delete_notifications_by_date'),
+    path('profile/', views.AdminProfileView.as_view(), name='admin_profile'),
+    path('settings/', views.AdminSettingsView.as_view(), name='admin_settings'),
+]

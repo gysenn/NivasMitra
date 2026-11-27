@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment Successful - NivasMitra</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .payment-card {
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #28a745;
+            color: white;
+            font-size: 45px;
+            line-height: 75px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .details {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .details p {
+            margin: 8px 0;
+        }
+
+        .details strong {
+            color: #222;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            margin-top: 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: white;
+            background: #007bff;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="payment-card">
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h1>Payment Successful!</h1>
+
+        <p>
+            Your eSewa payment has been completed successfully.
+        </p>
+
+        <div class="details">
+
+            <p>
+                <strong>Property:</strong>
+                {{ property.title }}
+            </p>
+
+            <p>
+                <strong>Amount:</strong>
+                Rs. {{ payment.amount }}
+            </p>
+
+            <p>
+                <strong>Payment Method:</strong>
+                {{ payment.get_payment_method_display }}
+            </p>
+
+            <p>
+                <strong>Transaction Code:</strong>
+                {{ payment.transaction_code }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ payment.get_status_display }}
+            </p>
+
+        </div>
+
+        <a href="{% url 'customer_dashboard' %}" class="btn">
+            Go to Dashboard
+        </a>
+
+    </div>
+
+</body>
+
+</html>
